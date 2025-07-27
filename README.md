@@ -1,69 +1,95 @@
-# React + TypeScript + Vite
+# 🌐 App Traductora | Dev Challenge
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**App Traductora | B14S** es un proyecto desarrollado para un reto de programación tipo Dev Challenge.  
+Se trata de una interfaz web para traducir texto entre distintos idiomas usando APIs externas y tecnologías modernas como TypeScript y React.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 📌 Descripción
 
-## Expanding the ESLint configuration
+Esta aplicación traductora permite al usuario:
+- Escribir texto en un idioma origen
+- Seleccionar idioma de destino
+- Recibir la traducción automáticamente
+- Copiar el resultado con un solo clic
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+El objetivo es practicar habilidades modernas de frontend como:
+- Consumo de API
+- Manejo de estado
+- Interacción del usuario
+- Reutilización de componentes
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+## 🧩 Tecnologías utilizadas
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- React  
+- TypeScript  
+- HTML5  
+- CSS3  
+- Tailwind CSS  
+- Fetch API o Axios  
+- íconos SVG  
+- Responsive Design  
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🧭 Estructura del sitio
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- **TextArea de entrada** para texto original  
+- **Select de idioma de origen y destino**  
+- **Botón de intercambio de idiomas**  
+- **Panel de salida** con traducción  
+- **Copiar al portapapeles**  
+- **Responsive UI** adaptada a móviles y desktop
+
+---
+
+## 📂 Estructura del proyecto (estándar React + Vite)
+
+```bash
+.
+├── index.html
+├── src/
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── components/
+│   │   ├── LanguageSelector.tsx
+│   │   ├── TranslatorPanel.tsx
+│   │   └── ButtonCopy.tsx
+│   ├── hooks/
+│   │   └── useTranslate.ts
+│   ├── services/
+│   │   └── translateAPI.ts
+│   └── styles/
+│       └── app.css
+├── public/
+│   └── favicon.svg
+├── tsconfig.json
+├── vite.config.ts
+
+## 🛠️ En desarrollo
+
+- [ ] Detección automática de idioma
+- [ ] Historial de traducciones
+- [ ] Soporte para voz (TTS)
+- [ ] Integración con Google Translate API
+- [ ] Tema oscuro activable
+
+---
+
+## 🧑‍💻 Autor
+
+**Bryan14Saenz**
+
+> “Programa no para resolver problemas, sino para crear soluciones.”
+
+📧 Correo: [14bryansaenz@gmail.com](mailto:14bryansaenz@gmail.com)  
+🌐 GitHub: [github.com/Bryan14Saenz](https://github.com/Bryan14Saenz)  
+🔗 LinkedIn: [linkedin.com/in/14bryansaenz](https://www.linkedin.com/in/14bryansaenz)
+
+---
+
+## 🌍 Demo en línea
+
+🟢 Disponible en [translateappb14s.netlify.app](https://translateappb14s.netlify.app)
