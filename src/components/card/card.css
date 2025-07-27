@@ -1,15 +1,15 @@
 .card {
-  max-width: 520px;
+  max-width: 500px;
   padding: 1rem;
   border-radius: 1rem;
   border: 1px solid #4c5461;
 }
 
-.cardRequest {
+.card__request {
   background-color: #232637;
 }
 
-.cardResponse {
+.card__response {
   background-color: #101624;
 }
 

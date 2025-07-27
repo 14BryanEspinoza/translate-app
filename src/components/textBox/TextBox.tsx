@@ -1,23 +1,23 @@
-// Importaciones de estilos
+// Import For Styles
 import "./textBox.css";
 
-// Interfaz de los props
-type Props = {
+// Interface Fro Props
+interface Props {
   readonly id?: string;
   readonly valueRef: React.RefObject<HTMLInputElement | null>;
   readonly responseRef: React.RefObject<HTMLInputElement | null>;
   readonly requestText?: string;
   readonly responseText?: string;
   readonly onChange: (value: string) => void;
-};
+}
 
-// Función principal del componente
+// Component TextBox
 function TextBox(props: Props) {
+  // Destructuring
   const { id, valueRef, responseRef, requestText, responseText, onChange } =
-    props; // Desestructuracion
+    props;
 
-  console.log("TextBox", responseText);
-
+  // Handle Change Event
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     onChange(event.target.value);
   };
@@ -27,9 +27,9 @@ function TextBox(props: Props) {
       <input
         type="text"
         value={id === "request" ? requestText : responseText}
-        onChange={handleChange}
         ref={id === "request" ? valueRef : responseRef}
         disabled={id === "response"}
+        onChange={handleChange}
         size={500}
         maxLength={500}
       />
@@ -37,4 +37,5 @@ function TextBox(props: Props) {
   );
 }
 
+// Export For Default
 export default TextBox;

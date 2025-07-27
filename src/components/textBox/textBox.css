@@ -8,16 +8,7 @@ form input[type="text"] {
   outline: none;
   height: 100px;
   padding: 1rem;
-  margin: 1rem 0;
   border: 1px solid transparent;
-  background-color: transparent;
   color: #ffffff;
-}
-
-form input[type="text"]:focus {
-  border: 1px solid #4c5461;
-}
-
-form input[type="text"]:active {
-  border: 1px solid #4c5461;
+  background-color: transparent;
 }

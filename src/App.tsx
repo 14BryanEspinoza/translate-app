@@ -1,17 +1,18 @@
-// Importaciones de React
-import { useState, useEffect, useRef } from "react";
-// Importaciones de los componentes
-import logo from "./assets/logo.svg";
+// Import For React
+import { useState, useEffect } from "react";
+// Import For Component
 import Card from "./components/card/Card";
+// Import For Logo
+import logo from "./assets/logo.svg";
 
-// Función principal del componente
+// Componente principal
 function App() {
-  const valueRef = useRef<HTMLInputElement>(null);
-  const responseRef = useRef<HTMLInputElement>(null);
-
+  // UseState
   const [requestText, setRequestText] = useState("Hello, how are you?");
   const [responseText, setResponseText] = useState("");
+  const [btnIndex, setBtnIndex] = useState(0);
 
+  // UseEffect
   useEffect(() => {
     const traducir = async () => {
       if (!requestText.trim()) {
@@ -19,10 +20,11 @@ function App() {
         return;
       }
       try {
+        const langPair = getLangPair(btnIndex);
         const res = await fetch(
           `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
             requestText
-          )}&langpair=en|es`
+          )}&langpair=${langPair}`
         );
 
         const json = await res.json();
@@ -33,40 +35,52 @@ function App() {
     };
 
     traducir();
-  }, [requestText]);
+  }, [requestText, btnIndex]);
+
+  const handleChangePair = (index: number) => {
+    setBtnIndex(index);
+  };
 
   return (
     <>
-      {/* Componente de la imagen */}
+      {/* Img */}
       <div className="img">
         <img src={logo} alt="logo" />
       </div>
-      {/* Componente de la tarjeta */}
+      {/* Card */}
       <div className="container">
-        {/* Componente de petición */}
+        {/* Component Request */}
         <Card
           className="card"
           type
-          valueRef={valueRef}
-          responseRef={responseRef}
           requestText={requestText}
           responseText={responseText}
           onChange={setRequestText}
+          onButtonChange={handleChangePair}
         />
-        {/* Componente de respuesta */}
+        {/* Component Response */}
         <Card
           className="card"
           type={false}
-          valueRef={valueRef}
-          responseRef={responseRef}
           requestText={requestText}
           responseText={responseText}
           onChange={setRequestText}
+          onButtonChange={handleChangePair}
         />
       </div>
     </>
   );
 }
 
-// Exportación del componente por defecto
+const getLangPair = (index: number) => {
+  if (index === 0) {
+    return "en|en";
+  } else if (index === 1) {
+    return "en|es";
+  } else {
+    return "en|fr";
+  }
+};
+
+// Export Component For Default
 export default App;

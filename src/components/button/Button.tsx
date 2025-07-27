@@ -1,16 +1,23 @@
-// Importaciones de estilos
+// Import For Styles
 import "./Button.css";
 
-// Interfaz de los props
+// Interface For Props
 interface Props {
   readonly text: string;
+  readonly className?: string;
+  readonly onClick?: () => void;
 }
 
-// Función principal del componente
+// Component Button
 function Button(props: Props) {
-  const { text } = props; // Desestructuracion
+  // Destructuring
+  const { text, className, onClick } = props;
 
-  return <button className="btn">{text}</button>;
+  return (
+    <button className={className} onClick={onClick}>
+      {text}
+    </button>
+  );
 }
 
 // Exportación del componente por defecto

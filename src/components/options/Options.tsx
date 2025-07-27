@@ -1,16 +1,21 @@
+// Import For Img
 import copy from "../../assets/Copy.svg";
 import sound from "../../assets/sound_max_fill.svg";
+// Import For Styles
 import "./options.css";
 
-type Props = {
+// Interface Props
+interface Props {
   readonly valueRef: React.RefObject<HTMLInputElement | null>;
   readonly responseRef: React.RefObject<HTMLInputElement | null>;
-};
+}
 
+// Component Options
 function Options(props: Props) {
+  // Destructuring
   const { valueRef, responseRef } = props;
 
-  const portapapeles = () => {
+  const handleCopy = () => {
     if (valueRef.current) {
       navigator.clipboard.writeText(valueRef.current.value);
     }
@@ -20,7 +25,7 @@ function Options(props: Props) {
     }
   };
 
-  const sonido = () => {
+  const handleSound = () => {
     if (valueRef.current) {
       const text = valueRef.current.value;
       const utterance = new SpeechSynthesisUtterance(text);
@@ -36,14 +41,17 @@ function Options(props: Props) {
 
   return (
     <div className="options">
-      <button onClick={portapapeles} className="btn">
+      {/* Btn Copy */}
+      <button onClick={handleCopy} className="btn">
         <img src={copy} alt="copy" />
       </button>
-      <button onClick={sonido} className="btn">
+      {/* Btn Sound */}
+      <button onClick={handleSound} className="btn">
         <img src={sound} alt="sound" />
       </button>
     </div>
   );
 }
 
+// Export For Default
 export default Options;

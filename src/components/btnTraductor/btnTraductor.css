@@ -2,12 +2,17 @@
   cursor: pointer;
   display: flex;
   align-items: center;
+  transition: background-color 0.5s linear;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
   border: 1px solid #6e98e6;
   color: #ffffff;
   background-color: #273fa9;
+}
+
+.btnTraductor:hover {
+  background-color: #3c5ae2;
 }
 
 .btnTraductor img {

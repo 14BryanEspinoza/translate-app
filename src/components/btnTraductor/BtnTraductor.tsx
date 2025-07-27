@@ -1,9 +1,9 @@
-// Importaciones de la imagen
+// Import For Img
 import alfa from "../../assets/Sort_alfa.svg";
-// Importaciones de estilos
+// Import For Styles
 import "./btnTraductor.css";
 
-// Función principal del componente
+// Component Btn Translate
 function BtnTraductor() {
   return (
     <button className="btnTraductor">
@@ -13,5 +13,5 @@ function BtnTraductor() {
   );
 }
 
-// Exportación del componente por defecto
+// Export For Default
 export default BtnTraductor;

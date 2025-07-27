@@ -1,39 +1,64 @@
-// Importaciones de los componentes
-import BtnTraductor from "../btnTraductor/BtnTraductor";
-import TextBox from "../textBox/TextBox";
-import Options from "../options/Options";
+// Import For React
+import { useRef } from "react";
+// Import For Componentes
 import Nav from "../nav/Nav";
-// Importación de estilos
+import Options from "../options/Options";
+import TextBox from "../textBox/TextBox";
+import BtnTraductor from "../btnTraductor/BtnTraductor";
+// Import For Styles
 import "./card.css";
 
-// Interfaz de los props
+// Interface Props
 interface Props {
   readonly className?: string;
   readonly type?: boolean;
-  readonly valueRef: React.RefObject<HTMLInputElement | null>;
-  readonly responseRef: React.RefObject<HTMLInputElement | null>;
   readonly requestText?: string;
   readonly responseText?: string;
   readonly onChange: (value: string) => void;
+  readonly onButtonChange: (index: number) => void;
 }
 
-// Función principal del componente
+// Component Card
 function Card(props: Props) {
+  // Destructuring
   const {
     className,
     type,
-    valueRef,
-    responseRef,
     requestText,
     responseText,
     onChange,
-  } = props; // Desestructuracion
+    onButtonChange,
+  } = props;
+
+  // UseRef
+  const valueRef = useRef<HTMLInputElement>(null);
+  const responseRef = useRef<HTMLInputElement>(null);
+
+  // Btn
+  const buttons = [
+    { text: "English" },
+    { text: "Spanish" },
+    { text: "France" },
+  ];
+
+  // Select Button
+  const handleClick = (index: number) => {
+    onButtonChange(index);
+  };
 
   return (
-    <div className={className + (type ? " cardRequest" : " cardResponse")}>
+    <div
+      className={`${className} ${type ? "card__request" : "card__response"}`}
+    >
+      {/* Nav */}
       <div className="card__nav">
-        <Nav id={type ? "request" : "response"} />
+        <Nav
+          id={type ? "request" : "response"}
+          buttons={buttons}
+          onButtonChange={handleClick}
+        />
       </div>
+      {/* TextBox */}
       <div className="card__body">
         <TextBox
           id={type ? "request" : "response"}
@@ -44,6 +69,7 @@ function Card(props: Props) {
           onChange={onChange}
         />
       </div>
+      {/* Options */}
       <div className="card__options">
         <Options valueRef={valueRef} responseRef={responseRef} />
         {type ? <BtnTraductor /> : ""}
@@ -52,5 +78,5 @@ function Card(props: Props) {
   );
 }
 
-// Exportación del componente por defecto
+// Export For Default
 export default Card;
