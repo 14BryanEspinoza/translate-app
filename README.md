@@ -8,12 +8,14 @@ Se trata de una interfaz web para traducir texto entre distintos idiomas usando 
 ## 📌 Descripción
 
 Esta aplicación traductora permite al usuario:
+
 - Escribir texto en un idioma origen
 - Seleccionar idioma de destino
 - Recibir la traducción automáticamente
 - Copiar el resultado con un solo clic
 
 El objetivo es practicar habilidades modernas de frontend como:
+
 - Consumo de API
 - Manejo de estado
 - Interacción del usuario
@@ -23,24 +25,24 @@ El objetivo es practicar habilidades modernas de frontend como:
 
 ## 🧩 Tecnologías utilizadas
 
-- React  
-- TypeScript  
-- HTML5  
-- CSS3  
-- Tailwind CSS  
-- Fetch API o Axios  
-- íconos SVG  
-- Responsive Design  
+- React
+- TypeScript
+- HTML5
+- CSS3
+- Tailwind CSS
+- Fetch API o Axios
+- íconos SVG
+- Responsive Design
 
 ---
 
 ## 🧭 Estructura del sitio
 
-- **TextArea de entrada** para texto original  
-- **Select de idioma de origen y destino**  
-- **Botón de intercambio de idiomas**  
-- **Panel de salida** con traducción  
-- **Copiar al portapapeles**  
+- **TextArea de entrada** para texto original
+- **Select de idioma de origen y destino**
+- **Botón de intercambio de idiomas**
+- **Panel de salida** con traducción
+- **Copiar al portapapeles**
 - **Responsive UI** adaptada a móviles y desktop
 
 ---
@@ -84,8 +86,8 @@ El objetivo es practicar habilidades modernas de frontend como:
 
 > “Programa no para resolver problemas, sino para crear soluciones.”
 
-📧 Correo: [14bryansaenz@gmail.com](mailto:14bryansaenz@gmail.com)  
-🌐 GitHub: [github.com/Bryan14Saenz](https://github.com/Bryan14Saenz)  
+📧 Correo: [14bryansaenz@gmail.com](mailto:14bryansaenz@gmail.com)
+🌐 GitHub: [github.com/Bryan14Saenz](https://github.com/Bryan14Saenz)
 🔗 LinkedIn: [linkedin.com/in/14bryansaenz](https://www.linkedin.com/in/14bryansaenz)
 
 ---
@@ -93,3 +95,4 @@ El objetivo es practicar habilidades modernas de frontend como:
 ## 🌍 Demo en línea
 
 🟢 Disponible en [translateappb14s.netlify.app](https://translateappb14s.netlify.app)
+```
