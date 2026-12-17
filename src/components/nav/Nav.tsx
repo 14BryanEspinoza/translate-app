@@ -1,57 +1,57 @@
-// Import For React
-import { useState } from "react";
-// Import For Component
-import Button from "../button/Button";
-// Import For Img
+import { LANGUAGES, type LanguageCode } from "../../lib/languages";
 import left from "../../assets/Horizontal_top_left_main.svg";
 
-// Interface For Props
 interface Props {
   readonly id: string;
-  readonly buttons: { text: string }[];
-  readonly onButtonChange: (index: number) => void;
+  readonly label: string;
+  readonly value: LanguageCode;
+  readonly onChange: (value: string) => void;
+  readonly onSwap?: () => void;
 }
 
-// Component
 function Nav(props: Props) {
-  // Destructuring
-  const { id, buttons, onButtonChange } = props;
-
-  // UseState
-  const [selectedBtn, setSelectedBtn] = useState(0);
-
-  // Select Button
-  const handleClick = (index: number) => {
-    setSelectedBtn(index);
-    onButtonChange(index);
-  };
+  const { id, label, value, onChange, onSwap } = props;
 
   return (
-    <>
-      <ul className="flex justify-start gap-2">
-        <li>{id === "request" ? <Button text="Detect Language" /> : ""}</li>
-        {buttons.map((button, index) => (
-          <li key={button.text}>
-            <Button
-              text={button.text}
-              className={selectedBtn === index ? "bg-active" : ""}
-              onClick={() => handleClick(index)}
-            />
-          </li>
-        ))}
-      </ul>
-      <div className="cursor-pointer rounded-lg p-2">
-        <button className="cursor-pointer rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-ink-muted">
+    <div className="flex w-full items-center justify-between gap-2">
+      <div className="flex items-center gap-2">
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+        <select
+          id={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="cursor-pointer rounded-lg border border-line bg-canvas px-3 py-2 text-ink transition-colors duration-300 outline-none hover:bg-active focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
+          {LANGUAGES.map((language) => (
+            <option
+              key={language.code}
+              value={language.code}
+              className="bg-canvas text-ink"
+            >
+              {language.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      {onSwap ? (
+        <button
+          type="button"
+          onClick={onSwap}
+          aria-label="Intercambiar idiomas"
+          className="cursor-pointer rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-ink-muted focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
           <img
             src={left}
-            alt="horizontal top left"
-            className="h-full w-full object-cover"
+            alt=""
+            aria-hidden="true"
+            className="h-4 w-4 object-cover"
           />
         </button>
-      </div>
-    </>
+      ) : null}
+    </div>
   );
 }
 
-// Exportación del componente por defecto
 export default Nav;

@@ -1,39 +1,61 @@
-// Interface Fro Props
 interface Props {
-  readonly id?: string;
-  readonly valueRef: React.RefObject<HTMLInputElement | null>;
-  readonly responseRef: React.RefObject<HTMLInputElement | null>;
-  readonly requestText?: string;
-  readonly responseText?: string;
-  readonly onChange: (value: string) => void;
+  readonly id: string;
+  readonly label: string;
+  readonly value: string;
+  readonly onChange?: (value: string) => void;
+  readonly readOnly?: boolean;
+  readonly placeholder?: string;
+  readonly maxLength?: number;
+  readonly showCounter?: boolean;
+  readonly invalid?: boolean;
+  readonly describedBy?: string;
+  readonly lang?: string;
+  readonly spellCheck?: boolean;
 }
 
-// Component TextBox
 function TextBox(props: Props) {
-  // Destructuring
-  const { id, valueRef, responseRef, requestText, responseText, onChange } =
-    props;
-
-  // Handle Change Event
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(event.target.value);
-  };
+  const {
+    id,
+    label,
+    value,
+    onChange,
+    readOnly = false,
+    placeholder,
+    maxLength,
+    showCounter = false,
+    invalid = false,
+    describedBy,
+    lang,
+    spellCheck,
+  } = props;
 
   return (
-    <form id={id} action="#" className="flex flex-col gap-4">
-      <input
-        type="text"
-        className="h-[100px] border border-transparent bg-transparent p-4 text-ink outline-none"
-        value={id === "request" ? requestText : responseText}
-        ref={id === "request" ? valueRef : responseRef}
-        disabled={id === "response"}
-        onChange={handleChange}
-        size={500}
-        maxLength={500}
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <textarea
+        id={id}
+        className="h-[100px] w-full resize-none border border-transparent bg-transparent p-4 text-ink outline-none focus-visible:border-line"
+        value={value}
+        onChange={
+          onChange ? (event) => onChange(event.target.value) : undefined
+        }
+        readOnly={readOnly}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        lang={lang}
+        spellCheck={spellCheck}
       />
-    </form>
+      {showCounter && maxLength !== undefined ? (
+        <p className="text-right text-xs text-ink-muted">
+          {value.length} / {maxLength}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
-// Export For Default
 export default TextBox;
