@@ -4,8 +4,6 @@ import { useState } from "react";
 import Button from "../button/Button";
 // Import For Img
 import left from "../../assets/Horizontal_top_left_main.svg";
-// Import For Styles
-import "./nav.css";
 
 // Interface For Props
 interface Props {
@@ -30,21 +28,25 @@ function Nav(props: Props) {
 
   return (
     <>
-      <ul className="nav">
+      <ul className="flex justify-start gap-2">
         <li>{id === "request" ? <Button text="Detect Language" /> : ""}</li>
         {buttons.map((button, index) => (
           <li key={button.text}>
             <Button
               text={button.text}
-              className={selectedBtn === index ? "active" : ""}
+              className={selectedBtn === index ? "bg-active" : ""}
               onClick={() => handleClick(index)}
             />
           </li>
         ))}
       </ul>
-      <div className="btn">
-        <button>
-          <img src={left} alt="horizontal top left" />
+      <div className="cursor-pointer rounded-lg p-2">
+        <button className="cursor-pointer rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-ink-muted">
+          <img
+            src={left}
+            alt="horizontal top left"
+            className="h-full w-full object-cover"
+          />
         </button>
       </div>
     </>

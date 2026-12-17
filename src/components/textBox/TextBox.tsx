@@ -1,6 +1,3 @@
-// Import For Styles
-import "./textBox.css";
-
 // Interface Fro Props
 interface Props {
   readonly id?: string;
@@ -23,9 +20,10 @@ function TextBox(props: Props) {
   };
 
   return (
-    <form id={id} action="#">
+    <form id={id} action="#" className="flex flex-col gap-4">
       <input
         type="text"
+        className="h-[100px] border border-transparent bg-transparent p-4 text-ink outline-none"
         value={id === "request" ? requestText : responseText}
         ref={id === "request" ? valueRef : responseRef}
         disabled={id === "response"}

@@ -5,12 +5,9 @@ import Nav from "../nav/Nav";
 import Options from "../options/Options";
 import TextBox from "../textBox/TextBox";
 import BtnTraductor from "../btnTraductor/BtnTraductor";
-// Import For Styles
-import "./card.css";
 
 // Interface Props
 interface Props {
-  readonly className?: string;
   readonly type?: boolean;
   readonly requestText?: string;
   readonly responseText?: string;
@@ -21,14 +18,7 @@ interface Props {
 // Component Card
 function Card(props: Props) {
   // Destructuring
-  const {
-    className,
-    type,
-    requestText,
-    responseText,
-    onChange,
-    onButtonChange,
-  } = props;
+  const { type, requestText, responseText, onChange, onButtonChange } = props;
 
   // UseRef
   const valueRef = useRef<HTMLInputElement>(null);
@@ -48,10 +38,12 @@ function Card(props: Props) {
 
   return (
     <div
-      className={`${className} ${type ? "card__request" : "card__response"}`}
+      className={`max-w-[500px] rounded-2xl border border-line p-4 ${
+        type ? "bg-surface" : "bg-canvas"
+      }`}
     >
       {/* Nav */}
-      <div className="card__nav">
+      <div className="flex items-center justify-between">
         <Nav
           id={type ? "request" : "response"}
           buttons={buttons}
@@ -59,7 +51,7 @@ function Card(props: Props) {
         />
       </div>
       {/* TextBox */}
-      <div className="card__body">
+      <div>
         <TextBox
           id={type ? "request" : "response"}
           valueRef={valueRef}
@@ -70,7 +62,7 @@ function Card(props: Props) {
         />
       </div>
       {/* Options */}
-      <div className="card__options">
+      <div className="flex items-center justify-between">
         <Options valueRef={valueRef} responseRef={responseRef} />
         {type ? <BtnTraductor /> : ""}
       </div>
