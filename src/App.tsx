@@ -23,8 +23,8 @@ function App() {
         const langPair = getLangPair(btnIndex);
         const res = await fetch(
           `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
-            requestText
-          )}&langpair=${langPair}`
+            requestText,
+          )}&langpair=${langPair}`,
         );
 
         const json = await res.json();
