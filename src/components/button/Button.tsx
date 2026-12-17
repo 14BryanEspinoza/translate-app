@@ -1,6 +1,3 @@
-// Import For Styles
-import "./Button.css";
-
 // Interface For Props
 interface Props {
   readonly text: string;
@@ -14,7 +11,12 @@ function Button(props: Props) {
   const { text, className, onClick } = props;
 
   return (
-    <button className={className} onClick={onClick}>
+    <button
+      className={`cursor-pointer rounded-lg border-none p-2 text-ink ${
+        className ?? ""
+      }`}
+      onClick={onClick}
+    >
       {text}
     </button>
   );

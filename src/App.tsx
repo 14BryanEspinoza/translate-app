@@ -44,14 +44,13 @@ function App() {
   return (
     <>
       {/* Img */}
-      <div className="img">
-        <img src={logo} alt="logo" />
+      <div className="mt-4 text-center">
+        <img src={logo} alt="logo" className="h-auto w-[200px] object-cover" />
       </div>
       {/* Card */}
-      <div className="container">
+      <div className="flex h-[70vh] w-full items-center justify-center gap-4">
         {/* Component Request */}
         <Card
-          className="card"
           type
           requestText={requestText}
           responseText={responseText}
@@ -60,7 +59,6 @@ function App() {
         />
         {/* Component Response */}
         <Card
-          className="card"
           type={false}
           requestText={requestText}
           responseText={responseText}

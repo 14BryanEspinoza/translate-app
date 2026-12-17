@@ -1,8 +1,6 @@
 // Import For Img
 import copy from "../../assets/Copy.svg";
 import sound from "../../assets/sound_max_fill.svg";
-// Import For Styles
-import "./options.css";
 
 // Interface Props
 interface Props {
@@ -40,14 +38,20 @@ function Options(props: Props) {
   };
 
   return (
-    <div className="options">
+    <div className="flex justify-start gap-2">
       {/* Btn Copy */}
-      <button onClick={handleCopy} className="btn">
-        <img src={copy} alt="copy" />
+      <button
+        onClick={handleCopy}
+        className="cursor-pointer rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-ink-muted"
+      >
+        <img src={copy} alt="copy" className="h-full w-full object-cover" />
       </button>
       {/* Btn Sound */}
-      <button onClick={handleSound} className="btn">
-        <img src={sound} alt="sound" />
+      <button
+        onClick={handleSound}
+        className="cursor-pointer rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-ink-muted"
+      >
+        <img src={sound} alt="sound" className="h-full w-full object-cover" />
       </button>
     </div>
   );
