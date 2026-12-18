@@ -1,86 +1,54 @@
-// Import For React
-import { useState, useEffect } from "react";
-// Import For Component
 import Card from "./components/card/Card";
-// Import For Logo
+import { useTranslation } from "./hooks/useTranslation";
 import logo from "./assets/logo.svg";
 
-// Componente principal
 function App() {
-  // UseState
-  const [requestText, setRequestText] = useState("Hello, how are you?");
-  const [responseText, setResponseText] = useState("");
-  const [btnIndex, setBtnIndex] = useState(0);
+  const {
+    source,
+    target,
+    inputText,
+    translatedText,
+    status,
+    errorMessage,
+    setInputText,
+    setSource,
+    setTarget,
+    swap,
+    translateNow,
+    retry,
+  } = useTranslation();
 
-  // UseEffect
-  useEffect(() => {
-    const traducir = async () => {
-      if (!requestText.trim()) {
-        setResponseText("");
-        return;
-      }
-      try {
-        const langPair = getLangPair(btnIndex);
-        const res = await fetch(
-          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
-            requestText
-          )}&langpair=${langPair}`
-        );
-
-        const json = await res.json();
-        setResponseText(json.responseData.translatedText);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    traducir();
-  }, [requestText, btnIndex]);
-
-  const handleChangePair = (index: number) => {
-    setBtnIndex(index);
+  const sharedCardProps = {
+    source,
+    target,
+    inputText,
+    translatedText,
+    status,
+    errorMessage,
+    onInputChange: setInputText,
+    onSourceChange: setSource,
+    onTargetChange: setTarget,
+    onSwap: swap,
+    onTranslate: translateNow,
+    onRetry: retry,
   };
 
   return (
-    <>
-      {/* Img */}
-      <div className="img">
-        <img src={logo} alt="logo" />
-      </div>
-      {/* Card */}
-      <div className="container">
-        {/* Component Request */}
-        <Card
-          className="card"
-          type
-          requestText={requestText}
-          responseText={responseText}
-          onChange={setRequestText}
-          onButtonChange={handleChangePair}
+    <div className="flex min-h-dvh flex-col">
+      <header className="px-4 pt-6 sm:pt-8">
+        <h1 className="sr-only">Traductor de idiomas</h1>
+        <img
+          src={logo}
+          alt="TranslateApp"
+          className="mx-auto h-auto w-36 object-cover sm:w-44 lg:w-52"
         />
-        {/* Component Response */}
-        <Card
-          className="card"
-          type={false}
-          requestText={requestText}
-          responseText={responseText}
-          onChange={setRequestText}
-          onButtonChange={handleChangePair}
-        />
-      </div>
-    </>
+      </header>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:flex-row lg:items-stretch lg:justify-center lg:gap-6 lg:py-10">
+        <Card variant="request" {...sharedCardProps} />
+        <Card variant="response" {...sharedCardProps} />
+      </main>
+    </div>
   );
 }
 
-const getLangPair = (index: number) => {
-  if (index === 0) {
-    return "en|en";
-  } else if (index === 1) {
-    return "en|es";
-  } else {
-    return "en|fr";
-  }
-};
-
-// Export Component For Default
 export default App;

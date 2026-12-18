@@ -1,82 +1,126 @@
-// Import For React
-import { useRef } from "react";
-// Import For Componentes
+import type { LanguageCode } from "../../lib/languages";
+import {
+  MAX_INPUT_LENGTH,
+  type TranslationStatus,
+} from "../../hooks/useTranslation";
 import Nav from "../nav/Nav";
 import Options from "../options/Options";
 import TextBox from "../textBox/TextBox";
 import BtnTraductor from "../btnTraductor/BtnTraductor";
-// Import For Styles
-import "./card.css";
 
-// Interface Props
 interface Props {
-  readonly className?: string;
-  readonly type?: boolean;
-  readonly requestText?: string;
-  readonly responseText?: string;
-  readonly onChange: (value: string) => void;
-  readonly onButtonChange: (index: number) => void;
+  readonly variant: "request" | "response";
+  readonly source: LanguageCode;
+  readonly target: LanguageCode;
+  readonly inputText: string;
+  readonly translatedText: string;
+  readonly status: TranslationStatus;
+  readonly errorMessage: string | null;
+  readonly onInputChange: (value: string) => void;
+  readonly onSourceChange: (value: string) => void;
+  readonly onTargetChange: (value: string) => void;
+  readonly onSwap: () => void;
+  readonly onTranslate: () => void;
+  readonly onRetry: () => void;
 }
 
-// Component Card
+const ERROR_ID = "response-error";
+
 function Card(props: Props) {
-  // Destructuring
   const {
-    className,
-    type,
-    requestText,
-    responseText,
-    onChange,
-    onButtonChange,
+    variant,
+    source,
+    target,
+    inputText,
+    translatedText,
+    status,
+    errorMessage,
+    onInputChange,
+    onSourceChange,
+    onTargetChange,
+    onSwap,
+    onTranslate,
+    onRetry,
   } = props;
 
-  // UseRef
-  const valueRef = useRef<HTMLInputElement>(null);
-  const responseRef = useRef<HTMLInputElement>(null);
-
-  // Btn
-  const buttons = [
-    { text: "English" },
-    { text: "Spanish" },
-    { text: "France" },
-  ];
-
-  // Select Button
-  const handleClick = (index: number) => {
-    onButtonChange(index);
-  };
+  const isRequest = variant === "request";
+  const language = isRequest ? source : target;
+  const handleLanguageChange = isRequest ? onSourceChange : onTargetChange;
+  const text = isRequest ? inputText : translatedText;
+  const hasError = !isRequest && status === "error" && errorMessage !== null;
 
   return (
-    <div
-      className={`${className} ${type ? "card__request" : "card__response"}`}
+    <section
+      aria-label={isRequest ? "Texto original" : "Traducción"}
+      aria-busy={!isRequest && status === "loading" ? true : undefined}
+      className={`flex w-full flex-col gap-4 rounded-2xl border border-line p-4 sm:p-5 lg:max-w-[500px] lg:flex-1 ${
+        isRequest ? "bg-surface" : "bg-canvas"
+      }`}
     >
-      {/* Nav */}
-      <div className="card__nav">
-        <Nav
-          id={type ? "request" : "response"}
-          buttons={buttons}
-          onButtonChange={handleClick}
+      <Nav
+        id={isRequest ? "request-language" : "response-language"}
+        label={isRequest ? "Idioma de origen" : "Idioma de destino"}
+        value={language}
+        onChange={handleLanguageChange}
+        onSwap={isRequest ? onSwap : undefined}
+      />
+      <TextBox
+        id={isRequest ? "request-text" : "response-text"}
+        label={isRequest ? "Texto a traducir" : "Texto traducido"}
+        value={text}
+        onChange={isRequest ? onInputChange : undefined}
+        readOnly={!isRequest}
+        placeholder={
+          isRequest
+            ? "Escribe el texto a traducir"
+            : "La traducción aparecerá aquí"
+        }
+        maxLength={isRequest ? MAX_INPUT_LENGTH : undefined}
+        showCounter={isRequest}
+        invalid={hasError}
+        describedBy={hasError ? ERROR_ID : undefined}
+        lang={language}
+        spellCheck={isRequest}
+      />
+      {isRequest ? null : (
+        <div className="min-h-8">
+          {status === "loading" ? (
+            <p role="status" className="text-xs text-ink-muted">
+              Traduciendo…
+            </p>
+          ) : null}
+          {hasError ? (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-2 text-xs text-red-300"
+            >
+              <p id={ERROR_ID} className="min-w-0 flex-1">
+                {errorMessage}
+              </p>
+              <button
+                type="button"
+                onClick={onRetry}
+                className="min-h-11 shrink-0 cursor-pointer rounded-lg border border-line px-3 py-2 text-ink transition-colors duration-300 hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+              >
+                Reintentar
+              </button>
+            </div>
+          ) : null}
+          <p aria-live="polite" className="sr-only">
+            {status === "success" && translatedText ? "Traducción lista." : ""}
+          </p>
+        </div>
+      )}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        <Options
+          text={text}
+          lang={language}
+          label={isRequest ? "texto original" : "traducción"}
         />
+        {isRequest ? <BtnTraductor onClick={onTranslate} /> : null}
       </div>
-      {/* TextBox */}
-      <div className="card__body">
-        <TextBox
-          id={type ? "request" : "response"}
-          valueRef={valueRef}
-          responseRef={responseRef}
-          requestText={requestText}
-          responseText={responseText}
-          onChange={onChange}
-        />
-      </div>
-      {/* Options */}
-      <div className="card__options">
-        <Options valueRef={valueRef} responseRef={responseRef} />
-        {type ? <BtnTraductor /> : ""}
-      </div>
-    </div>
+    </section>
   );
 }
 
-// Export For Default
 export default Card;

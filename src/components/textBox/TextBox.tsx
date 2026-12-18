@@ -1,41 +1,65 @@
-// Import For Styles
-import "./textBox.css";
-
-// Interface Fro Props
 interface Props {
-  readonly id?: string;
-  readonly valueRef: React.RefObject<HTMLInputElement | null>;
-  readonly responseRef: React.RefObject<HTMLInputElement | null>;
-  readonly requestText?: string;
-  readonly responseText?: string;
-  readonly onChange: (value: string) => void;
+  readonly id: string;
+  readonly label: string;
+  readonly value: string;
+  readonly onChange?: (value: string) => void;
+  readonly readOnly?: boolean;
+  readonly placeholder?: string;
+  readonly maxLength?: number;
+  readonly showCounter?: boolean;
+  readonly invalid?: boolean;
+  readonly describedBy?: string;
+  readonly lang?: string;
+  readonly spellCheck?: boolean;
 }
 
-// Component TextBox
 function TextBox(props: Props) {
-  // Destructuring
-  const { id, valueRef, responseRef, requestText, responseText, onChange } =
-    props;
+  const {
+    id,
+    label,
+    value,
+    onChange,
+    readOnly = false,
+    placeholder,
+    maxLength,
+    showCounter = false,
+    invalid = false,
+    describedBy,
+    lang,
+    spellCheck,
+  } = props;
 
-  // Handle Change Event
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(event.target.value);
-  };
+  const counterId = showCounter ? `${id}-counter` : undefined;
+  const describedByIds =
+    [describedBy, counterId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <form id={id} action="#">
-      <input
-        type="text"
-        value={id === "request" ? requestText : responseText}
-        ref={id === "request" ? valueRef : responseRef}
-        disabled={id === "response"}
-        onChange={handleChange}
-        size={500}
-        maxLength={500}
+    <div className="flex min-h-0 flex-1 flex-col gap-1">
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <textarea
+        id={id}
+        className="min-h-36 w-full flex-1 resize-none rounded-lg border border-line bg-transparent p-4 text-ink transition-colors duration-300 placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft sm:min-h-44"
+        value={value}
+        onChange={
+          onChange ? (event) => onChange(event.target.value) : undefined
+        }
+        readOnly={readOnly}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedByIds}
+        lang={lang}
+        spellCheck={spellCheck}
       />
-    </form>
+      {showCounter && maxLength !== undefined ? (
+        <p id={counterId} className="text-right text-xs text-ink-muted">
+          {value.length} / {maxLength}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
-// Export For Default
 export default TextBox;

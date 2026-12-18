@@ -1,95 +1,209 @@
-# 🌐 App Traductora | Dev Challenge
+# TranslateApp — Traductor de idiomas
 
-**App Traductora | B14S** es un proyecto desarrollado para un reto de programación tipo Dev Challenge.  
-Se trata de una interfaz web para traducir texto entre distintos idiomas usando APIs externas y tecnologías modernas como TypeScript y React.
+[![CI](https://github.com/14BryanEspinoza/translate-app/actions/workflows/ci.yml/badge.svg)](https://github.com/14BryanEspinoza/translate-app/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
+> Traductor en línea construido con **React 19**, **Vite 7**, **TypeScript** estricto y **Tailwind CSS v4**: 15 idiomas, debounce con cancelación de requests, swap real de idiomas, copiado con feedback, lectura en voz alta y errores tipados validados con **Zod**. Interfaz en español, tema oscuro y responsive mobile-first.
 
-## 📌 Descripción
-
-Esta aplicación traductora permite al usuario:
-- Escribir texto en un idioma origen
-- Seleccionar idioma de destino
-- Recibir la traducción automáticamente
-- Copiar el resultado con un solo clic
-
-El objetivo es practicar habilidades modernas de frontend como:
-- Consumo de API
-- Manejo de estado
-- Interacción del usuario
-- Reutilización de componentes
+![Preview](public/og-image.png)
 
 ---
 
-## 🧩 Tecnologías utilizadas
+## 🌐 Demo en vivo
 
-- React  
-- TypeScript  
-- HTML5  
-- CSS3  
-- Tailwind CSS  
-- Fetch API o Axios  
-- íconos SVG  
-- Responsive Design  
+**<https://translate-app-two-ochre.vercel.app/>**
+
+Despliegue en **Vercel** mediante integración Git: producción desde `main` y previews automáticos en cada pull request. El proyecto se importa una vez desde el dashboard de Vercel; no requiere secretos de deploy en GitHub Actions.
 
 ---
 
-## 🧭 Estructura del sitio
-
-- **TextArea de entrada** para texto original  
-- **Select de idioma de origen y destino**  
-- **Botón de intercambio de idiomas**  
-- **Panel de salida** con traducción  
-- **Copiar al portapapeles**  
-- **Responsive UI** adaptada a móviles y desktop
-
----
-
-## 📂 Estructura del proyecto (estándar React + Vite)
+## 🚀 Inicio rápido
 
 ```bash
-.
-├── index.html
-├── src/
-│   ├── App.tsx
-│   ├── main.tsx
-│   ├── components/
-│   │   ├── LanguageSelector.tsx
-│   │   ├── TranslatorPanel.tsx
-│   │   └── ButtonCopy.tsx
-│   ├── hooks/
-│   │   └── useTranslate.ts
-│   ├── services/
-│   │   └── translateAPI.ts
-│   └── styles/
-│       └── app.css
-├── public/
-│   └── favicon.svg
-├── tsconfig.json
-├── vite.config.ts
+pnpm install   # instalar dependencias
+pnpm dev       # desarrollo local → http://localhost:5173
+pnpm preview   # previsualizar el build
+```
 
-## 🛠️ En desarrollo
+**Verificación** — todos los checks deben pasar en `0`:
 
-- [ ] Detección automática de idioma
-- [ ] Historial de traducciones
-- [ ] Soporte para voz (TTS)
-- [ ] Integración con Google Translate API
-- [ ] Tema oscuro activable
+```bash
+pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm build && pnpm smoke
+```
 
----
+| Comando             | Resultado esperado                                     |
+| ------------------- | ------------------------------------------------------ |
+| `pnpm format:check` | 0 archivos sin formatear                               |
+| `pnpm lint`         | 0 errores                                              |
+| `pnpm check`        | `tsc -b`: 0 errores                                    |
+| `pnpm test`         | 64 tests con Vitest (lógica en Node + UI en happy-dom) |
+| `pnpm build`        | `dist/` con ~290 kB de JS (~89 kB gzip)                |
+| `pnpm smoke`        | flujo completo en Chrome headless, sin errores         |
 
-## 🧑‍💻 Autor
+| Comando adicional | Uso                                                          |
+| ----------------- | ------------------------------------------------------------ |
+| `pnpm lint:fix`   | `eslint . --fix`                                             |
+| `pnpm format`     | `prettier --write .`                                         |
+| `pnpm test:watch` | Vitest en modo watch                                         |
+| `pnpm lighthouse` | Lighthouse CI sobre el build con budgets de a11y, SEO y peso |
+| `pnpm commitlint` | Validar un mensaje de commit contra Conventional Commits     |
 
-**Bryan14Saenz**
-
-> “Programa no para resolver problemas, sino para crear soluciones.”
-
-📧 Correo: [14bryansaenz@gmail.com](mailto:14bryansaenz@gmail.com)  
-🌐 GitHub: [github.com/Bryan14Saenz](https://github.com/Bryan14Saenz)  
-🔗 LinkedIn: [linkedin.com/in/14bryansaenz](https://www.linkedin.com/in/14bryansaenz)
+> **Node `^22.22.3 || ^24.16.0 || >=26.3.0`** (declarado en `engines`; `.nvmrc` fija 24.16.0), **pnpm 11.21.0** (`packageManager`).
+> `pnpm smoke` usa Chrome instalado en el sistema; en una instalación fuera del `PATH`, pasar `CHROME_PATH`.
 
 ---
 
-## 🌍 Demo en línea
+## 🎯 Alcance
 
-🟢 Disponible en [translateappb14s.netlify.app](https://translateappb14s.netlify.app)
+Es una aplicación de práctica de frontend, no un producto. Lo siguiente es **intencional**, no un pendiente:
+
+| Punto                | Estado real                                                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Datos**            | Las traducciones se piden directo a la API pública de **MyMemory** desde el navegador; no hay backend ni proxy.                                                |
+| **Origen**           | Reto tipo Dev Challenge. El selector "Detect Language" del diseño original se eliminó porque no tenía comportamiento real.                                     |
+| **Estado**           | Sin persistencia: al recargar vuelve a `en → es` con el texto de ejemplo. Sin historial ni idiomas en la URL.                                                  |
+| **Límite**           | 500 caracteres por traducción, con contador visible y truncado al hacer swap.                                                                                  |
+| **Tests**            | Vitest sobre lógica pura (`node`) y hooks/UI (`happy-dom` + Testing Library), smoke en Chrome headless contra el build y Lighthouse CI. Sin E2E ni Playwright. |
+| **Fuera de alcance** | Astro, PWA y service worker, backend/API proxy, i18n con framework, detección automática de idioma e historial de traducciones.                                |
+| **Idioma**           | UI, metadata y README en español (`lang="es"`); código, configuración y commits en inglés.                                                                     |
+
+---
+
+## ✨ Características
+
+- **15 idiomas tipados** — catálogo con códigos ISO 639-1 y nombres en español; el tipo `LanguageCode` impide valores inválidos de los selects y el estado arranca en `en → es`.
+- **Debounce con cancelación** — espera 400 ms tras la última tecla, aborta la request anterior con `AbortController` y descarta respuestas viejas por token; el botón **Traducir** adelanta el envío sin esperar el debounce.
+- **Swap real** — intercambia idioma origen y destino y mueve la traducción al campo de entrada (recortada a 500 caracteres) para traducir de vuelta.
+- **Cliente con Zod** — la respuesta de MyMemory se valida con un schema de Zod; `res.ok`, cuota (`quotaFinished`, 403, 429), JSON inválido y fallos de red se convierten en errores tipados (`http`, `network`, `quota`, `invalid-response`, `aborted`).
+- **Mensajes en español y reintento** — cada error se mapea a un mensaje neutro; el estado de error muestra "Reintentar" y mantiene `role="alert"`.
+- **Copiar y escuchar** — copiado al portapapeles con feedback "Copiado" durante 2 segundos (o "No se pudo copiar"), y lectura con `speechSynthesis` fijando el `lang` del panel; ambos botones se deshabilitan cuando no hay texto.
+- **Atajos sin red** — texto vacío limpia la salida y el estado fija sin request; si origen y destino coinciden, el texto se copia tal cual.
+- **Estados accesibles** — `aria-busy` en el panel de salida, `role="status"` para "Traduciendo…", `role="alert"` para errores y `aria-describedby` entre el error, el contador y el textarea.
+- **Tailwind CSS v4 (CSS-first)** — tokens en `@theme` (`canvas`, `surface`, `line`, `active`, `accent`, `ink`, `ink-muted`); sin `tailwind.config.js`.
+- **Calidad de código** — TypeScript strict (0 `any`), ESLint + Prettier con plugin de Tailwind, Husky + lint-staged, **commitlint** y CI con smoke y budget de Lighthouse.
+
+---
+
+## ♿ Accesibilidad
+
+- **Landmarks y jerarquía** — `<header>` con logo, `<main>` y un único `<h1>` ("Traductor de idiomas") para lectores; cada panel es una `<section>` con `aria-label`.
+- **Formulario etiquetado** — selects y textareas tienen `<label>` asociado por `htmlFor` (visible solo para lectores) y los iconos son `aria-hidden` con botones que declaran su acción (`"Copiar traducción"`, `"Escuchar texto original"`…).
+- **Foco visible** — `focus-visible` con outline de 2 px (`accent-soft`) y offset en todos los controles; verificado por teclado en el orden `select → swap → textarea → copiar → escuchar → Traducir → destino`.
+- **Objetivos táctiles de 44 px** — botones, selects e iconos cumplen `min-h-11` / `min-w-11`; sin excepciones medidas.
+- **Contraste medido sobre los tokens reales**: texto blanco sobre `canvas` `#101624` → **18.07:1** (AAA), sobre `surface` `#232637` → **14.96:1** (AAA); `ink-muted` `#9a9a9a` → **6.42:1** / **5.32:1** (AA); outline de foco `#6e98e6` → **6.28:1** / **5.20:1**; botón principal `#273fa9` → **8.86:1**; error `#fca5a5` sobre `canvas` → **9.52:1**.
+- **Idioma del contenido** — cada textarea declara `lang` con su idioma real (`en` o `es`) y la salida se actualiza al cambiar de idioma.
+- **Movimiento reducido** — `prefers-reduced-motion` desactiva animaciones, transiciones y `scroll-behavior`; `color-scheme: dark` declara el tema.
+- **Sin scroll horizontal** de 320 a 1440 px (verificado en Chromium).
+- **Lighthouse** — accesibilidad **1.0**, SEO **1.0**, best practices **1.0**.
+
+---
+
+## ⚡ Performance
+
+| Optimización             | Implementación                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **Peso del bundle**      | JS ~290 kB sin comprimir (~89 kB gzip) + CSS ~9.7 kB (~3.1 kB gzip); un solo chunk                                |
+| **Debounce + abort**     | Se evita una request por tecla y se cancela la anterior al cambiar input o desmontar                              |
+| **Sin fuentes externas** | Tipografía del sistema (Arial/Helvetica); cero peticiones a CDNs                                                  |
+| **Sin reflow**           | CLS **0**; contenedor `min-h-dvh`, sin CLS por carga de fuentes ni imágenes que empujen contenido                 |
+| **Budget en CI**         | Lighthouse falla si accesibilidad o SEO bajan de 1, best practices de 0.95, CLS de 0.05 o el script supera 320 kB |
+| **Medición local**       | Performance **94**, LCP 3.1 s con server local sin compresión, CLS 0, TBT 40 ms                                   |
+
+---
+
+## 📁 Estructura del proyecto
+
+```text
+src/
+├── assets/              # logo, i18n e iconos SVG, imagen de fondo
+├── components/
+│   ├── btnTraductor/    # botón "Traducir"
+│   ├── card/            # panel de solicitud / respuesta
+│   ├── nav/             # selects de idiomas y swap
+│   ├── options/         # copiar y escuchar con feedback
+│   └── textBox/         # textarea, label y contador
+├── hooks/               # useTranslation: estado, debounce, abort y swap
+├── lib/                 # languages, translate, error-messages y debounce
+├── test/                # setup de Vitest (jest-dom) y test de metadata
+├── App.tsx              # shell, header y los dos paneles
+├── App.test.tsx         # integración de la interfaz
+├── index.css            # Tokens de Tailwind CSS v4 y base
+└── main.tsx             # Punto de entrada
+public/
+├── favicon.ico
+├── og-image.png         # 1440×900: imagen social y del README
+└── robots.txt
+scripts/
+├── lighthouse.mjs       # runner de Lighthouse CI
+└── smoke.mjs            # smoke de navegador por CDP contra el build
+.github/workflows/
+└── ci.yml               # validate (con smoke) + lighthouse
+vercel.json              # Deploy en Vercel: build, headers y cache
+```
+
+---
+
+## 📦 Datos y metadata
+
+| Archivo                       | Contenido                                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/languages.ts`        | 15 idiomas con código ISO 639-1, nombres en español, defaults y helpers de validación                                                   |
+| `src/lib/translate.ts`        | Endpoint de MyMemory, schema Zod, `TranslateError` tipado y `translateText`                                                             |
+| `src/lib/error-messages.ts`   | Mensajes en español neutro por código de error                                                                                          |
+| `src/lib/debounce.ts`         | `debounce` tipado con `cancel()`                                                                                                        |
+| `src/hooks/useTranslation.ts` | Estado único (`source`, `target`, `inputText`), debounce 400 ms, abort, swap, reintento                                                 |
+| `index.html`                  | Título, descripción, canonical, Open Graph (`og:url`/`og:image` absolutas), Twitter Card y `og:image` con dimensiones reales (1440×900) |
+| `public/og-image.png`         | Imagen social y del README                                                                                                              |
+
+---
+
+## 🔧 Stack
+
+| Herramienta               | Versión | Uso                                               |
+| ------------------------- | ------- | ------------------------------------------------- |
+| React                     | 19.1.0  | Interfaz de usuario y estado                      |
+| TypeScript                | 5.8.3   | Tipado estricto (`tsc -b`)                        |
+| Vite                      | 7.0.5   | Servidor de desarrollo, bundler y preview         |
+| Tailwind CSS              | 4.3.5   | Utility-first y design tokens vía `@theme`        |
+| Zod                       | 4.6.7   | Validación de la respuesta de MyMemory            |
+| Vitest                    | 5.1.2   | Tests unitarios y de UI                           |
+| happy-dom                 | 21.0.4  | Entorno DOM para los tests de hooks y componentes |
+| Testing Library           | 16.3.3  | Render y consultas accesibles en los tests        |
+| @testing-library/jest-dom | 8.0.0   | Matchers de DOM para Vitest                       |
+| ESLint                    | 9.31.0  | Linting (flat config, hooks, refresh)             |
+| Prettier                  | 3.10.3  | Formato (plugin de Tailwind)                      |
+| Husky / lint-staged       | 9 / 17  | Hooks de pre-commit                               |
+| commitlint                | 19.8.1  | Conventional Commits en cada commit               |
+| Lighthouse CI             | 0.17.0  | Budget de accesibilidad, SEO y peso               |
+| chrome-launcher           | 1.2.3   | Lanzar Chrome headless para el smoke              |
+| Vercel                    | Git     | Deploy estático con previews por PR               |
+
+---
+
+## 🔁 CI/CD
+
+**`ci.yml`** — en cada push a `main`/`develop` y en cada pull request:
+
+1. `pnpm install --frozen-lockfile`
+2. `pnpm check`
+3. `pnpm lint`
+4. `pnpm format:check`
+5. `pnpm commitlint --from <base> --to <head>` (solo en pull requests: `git merge` no ejecuta el hook local)
+6. `pnpm test`
+7. `pnpm build`
+8. `pnpm smoke` — flujo completo en Chrome headless con la API de traducción interceptada
+9. `pnpm lighthouse` en un job aparte, que publica los reportes como artefacto
+
+**Despliegue en Vercel** — integración Git: cada push a `main` publica producción en <https://translate-app-two-ochre.vercel.app/> y cada pull request genera un preview. `vercel.json` fija el preset `vite`, build `pnpm build`, salida `dist`, cache inmutable para `/assets` y headers de seguridad. No hay secretos de deploy en GitHub Actions.
+
+---
+
+## 👤 Autor
+
+Hecho por [@14BryanEspinoza](https://github.com/14BryanEspinoza).
+
+---
+
+## 📝 Licencia
+
+MIT — libre para uso personal y educativo. Ver [LICENSE](LICENSE).

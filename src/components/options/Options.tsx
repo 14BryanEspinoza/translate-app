@@ -1,57 +1,134 @@
-// Import For Img
+import { useEffect, useRef, useState } from "react";
+
+import type { LanguageCode } from "../../lib/languages";
 import copy from "../../assets/Copy.svg";
 import sound from "../../assets/sound_max_fill.svg";
-// Import For Styles
-import "./options.css";
 
-// Interface Props
+type CopyFeedback = "copied" | "error" | null;
+
 interface Props {
-  readonly valueRef: React.RefObject<HTMLInputElement | null>;
-  readonly responseRef: React.RefObject<HTMLInputElement | null>;
+  readonly text: string;
+  readonly lang: LanguageCode;
+  readonly label: string;
 }
 
-// Component Options
+const FEEDBACK_TIMEOUT_MS = 2000;
+
 function Options(props: Props) {
-  // Destructuring
-  const { valueRef, responseRef } = props;
+  const { text, lang, label } = props;
+  const [copyFeedback, setCopyFeedback] = useState<CopyFeedback>(null);
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleCopy = () => {
-    if (valueRef.current) {
-      navigator.clipboard.writeText(valueRef.current.value);
+  const showFeedback = (feedback: Exclude<CopyFeedback, null>) => {
+    setCopyFeedback(feedback);
+
+    if (feedbackTimerRef.current !== null) {
+      clearTimeout(feedbackTimerRef.current);
     }
 
-    if (responseRef.current) {
-      navigator.clipboard.writeText(responseRef.current.value);
+    feedbackTimerRef.current = setTimeout(() => {
+      feedbackTimerRef.current = null;
+      setCopyFeedback(null);
+    }, FEEDBACK_TIMEOUT_MS);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) {
+        clearTimeout(feedbackTimerRef.current);
+        feedbackTimerRef.current = null;
+      }
+
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    if (!text) {
+      return;
+    }
+
+    if (!navigator.clipboard) {
+      showFeedback("error");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      showFeedback("copied");
+    } catch {
+      showFeedback("error");
     }
   };
 
-  const handleSound = () => {
-    if (valueRef.current) {
-      const text = valueRef.current.value;
-      const utterance = new SpeechSynthesisUtterance(text);
-      speechSynthesis.speak(utterance);
+  const handleSpeak = () => {
+    const trimmed = text.trim();
+
+    if (!trimmed) {
+      return;
     }
 
-    if (responseRef.current) {
-      const text = responseRef.current.value;
-      const utterance = new SpeechSynthesisUtterance(text);
-      speechSynthesis.speak(utterance);
+    if (
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window) ||
+      typeof SpeechSynthesisUtterance === "undefined"
+    ) {
+      return;
     }
+
+    const utterance = new SpeechSynthesisUtterance(trimmed);
+    utterance.lang = lang;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
   };
+
+  const feedbackLabel =
+    copyFeedback === "copied"
+      ? "Copiado"
+      : copyFeedback === "error"
+        ? "No se pudo copiar"
+        : "";
+
+  const isEmpty = text.trim().length === 0;
 
   return (
-    <div className="options">
-      {/* Btn Copy */}
-      <button onClick={handleCopy} className="btn">
-        <img src={copy} alt="copy" />
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onClick={() => void handleCopy()}
+        aria-label={`Copiar ${label}`}
+        disabled={isEmpty}
+        className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <img
+          src={copy}
+          alt=""
+          aria-hidden="true"
+          className="h-4 w-4 object-cover"
+        />
       </button>
-      {/* Btn Sound */}
-      <button onClick={handleSound} className="btn">
-        <img src={sound} alt="sound" />
+      <button
+        type="button"
+        onClick={handleSpeak}
+        aria-label={`Escuchar ${label}`}
+        disabled={isEmpty}
+        className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <img
+          src={sound}
+          alt=""
+          aria-hidden="true"
+          className="h-4 w-4 object-cover"
+        />
       </button>
+      <span aria-live="polite" className="min-w-20 text-xs text-ink-muted">
+        {feedbackLabel}
+      </span>
     </div>
   );
 }
 
-// Export For Default
 export default Options;
