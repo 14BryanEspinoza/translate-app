@@ -1,5 +1,6 @@
 import Card from "@/components/card/Card";
 import Footer from "@/components/footer/Footer";
+import HistoryPanel from "@/components/history/HistoryPanel";
 import ThemeToggle from "@/components/theme-toggle/ThemeToggle";
 import { useTheme } from "@/hooks/useTheme";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -20,6 +21,10 @@ function App() {
     swap,
     translateNow,
     retry,
+    history,
+    restoreHistoryEntry,
+    removeHistoryEntry,
+    clearHistory,
   } = useTranslation();
 
   const sharedCardProps = {
@@ -54,6 +59,12 @@ function App() {
         <Card variant="request" {...sharedCardProps} />
         <Card variant="response" {...sharedCardProps} />
       </main>
+      <HistoryPanel
+        entries={history}
+        onRestore={restoreHistoryEntry}
+        onRemove={removeHistoryEntry}
+        onClear={clearHistory}
+      />
       <Footer />
     </div>
   );
