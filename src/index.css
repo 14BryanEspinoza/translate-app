@@ -27,8 +27,16 @@
     /* Keep the legacy line box instead of preflight's 1.5. */
     line-height: normal;
     color: var(--color-ink);
-    background: url("./assets/hero_img-sm.jpg") no-repeat center center fixed;
+    background-color: var(--color-canvas);
+    background-image: image-set(
+      url("./assets/hero_img-sm.avif") type("image/avif"),
+      url("./assets/hero_img-sm.webp") type("image/webp"),
+      url("./assets/hero_img-sm.jpg") type("image/jpeg")
+    );
+    background-position: center;
+    background-repeat: no-repeat;
     background-size: cover;
+    background-attachment: fixed;
   }
 }
 
