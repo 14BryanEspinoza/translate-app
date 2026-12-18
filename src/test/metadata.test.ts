@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const html = readFileSync(`${root}index.html`, "utf8");
+const siteUrl = "https://translate-app-two-ochre.vercel.app/";
 
 function metaContent(attribute: "name" | "property", key: string) {
   const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -34,9 +35,14 @@ describe("document metadata", () => {
     expect(metaContent("name", "author")).toBe("Bryan Espinoza");
   });
 
+  it("declares the deployed URL as canonical and Open Graph URL", () => {
+    expect(html).toContain(`<link rel="canonical" href="${siteUrl}" />`);
+    expect(metaContent("property", "og:url")).toBe(siteUrl);
+  });
+
   it("points Open Graph and Twitter Card at the existing social image", () => {
-    const image = metaContent("property", "og:image");
-    expect(image).toBe("/og-image.png");
+    const image = new URL("/og-image.png", siteUrl).href;
+    expect(metaContent("property", "og:image")).toBe(image);
     expect(metaContent("name", "twitter:image")).toBe(image);
     expect(metaContent("name", "twitter:card")).toBe("summary_large_image");
 

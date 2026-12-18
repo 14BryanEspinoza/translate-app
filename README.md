@@ -9,7 +9,9 @@
 
 ---
 
-## 🌐 Demo
+## 🌐 Demo en vivo
+
+**<https://translate-app-two-ochre.vercel.app/>**
 
 Despliegue en **Vercel** mediante integración Git: producción desde `main` y previews automáticos en cada pull request. El proyecto se importa una vez desde el dashboard de Vercel; no requiere secretos de deploy en GitHub Actions.
 
@@ -143,15 +145,15 @@ vercel.json              # Deploy en Vercel: build, headers y cache
 
 ## 📦 Datos y metadata
 
-| Archivo                       | Contenido                                                                                    |
-| ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `src/lib/languages.ts`        | 15 idiomas con código ISO 639-1, nombres en español, defaults y helpers de validación        |
-| `src/lib/translate.ts`        | Endpoint de MyMemory, schema Zod, `TranslateError` tipado y `translateText`                  |
-| `src/lib/error-messages.ts`   | Mensajes en español neutro por código de error                                               |
-| `src/lib/debounce.ts`         | `debounce` tipado con `cancel()`                                                             |
-| `src/hooks/useTranslation.ts` | Estado único (`source`, `target`, `inputText`), debounce 400 ms, abort, swap, reintento      |
-| `index.html`                  | Título, descripción, Open Graph, Twitter Card y `og:image` con dimensiones reales (1440×900) |
-| `public/og-image.png`         | Imagen social y del README                                                                   |
+| Archivo                       | Contenido                                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/languages.ts`        | 15 idiomas con código ISO 639-1, nombres en español, defaults y helpers de validación                                                   |
+| `src/lib/translate.ts`        | Endpoint de MyMemory, schema Zod, `TranslateError` tipado y `translateText`                                                             |
+| `src/lib/error-messages.ts`   | Mensajes en español neutro por código de error                                                                                          |
+| `src/lib/debounce.ts`         | `debounce` tipado con `cancel()`                                                                                                        |
+| `src/hooks/useTranslation.ts` | Estado único (`source`, `target`, `inputText`), debounce 400 ms, abort, swap, reintento                                                 |
+| `index.html`                  | Título, descripción, canonical, Open Graph (`og:url`/`og:image` absolutas), Twitter Card y `og:image` con dimensiones reales (1440×900) |
+| `public/og-image.png`         | Imagen social y del README                                                                                                              |
 
 ---
 
@@ -192,7 +194,7 @@ vercel.json              # Deploy en Vercel: build, headers y cache
 8. `pnpm smoke` — flujo completo en Chrome headless con la API de traducción interceptada
 9. `pnpm lighthouse` en un job aparte, que publica los reportes como artefacto
 
-**Despliegue en Vercel** — integración Git: cada push a `main` publica producción y cada pull request genera un preview. `vercel.json` fija el preset `vite`, build `pnpm build`, salida `dist`, cache inmutable para `/assets` y headers de seguridad. No hay secretos de deploy en GitHub Actions.
+**Despliegue en Vercel** — integración Git: cada push a `main` publica producción en <https://translate-app-two-ochre.vercel.app/> y cada pull request genera un preview. `vercel.json` fija el preset `vite`, build `pnpm build`, salida `dist`, cache inmutable para `/assets` y headers de seguridad. No hay secretos de deploy en GitHub Actions.
 
 ---
 
