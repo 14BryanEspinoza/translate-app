@@ -40,7 +40,7 @@ pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm build && pnpm 
 | `pnpm lighthouse` | Lighthouse CI sobre el build con budgets de a11y, SEO y peso |
 | `pnpm commitlint` | Validar un mensaje de commit contra Conventional Commits     |
 
-> **Node ≥ 22.22.3** (declarado en `engines`; `.nvmrc` fija 24.16.0), **pnpm 11.21.0** (`packageManager`).
+> **Node `^22.22.3 || ^24.16.0 || >=26.3.0`** (declarado en `engines`; `.nvmrc` fija 24.16.0), **pnpm 11.21.0** (`packageManager`).
 > `pnpm smoke` usa Chrome instalado en el sistema; en una instalación fuera del `PATH`, pasar `CHROME_PATH`.
 
 ---
