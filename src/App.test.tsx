@@ -298,4 +298,29 @@ describe("App", () => {
     expect(sourceUtterance.text).toBe("Hello, how are you?");
     expect(sourceUtterance.lang).toBe("en");
   });
+
+  it("stops an active reading and clears the stop control", async () => {
+    fetchMock.mockResolvedValue(translationResponse("¡Hola!"));
+
+    renderApp();
+    await advance(400);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Escuchar traducción" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Detener lectura de traducción" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Detener lectura de traducción" }),
+    );
+
+    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(
+      screen.queryByRole("button", {
+        name: "Detener lectura de traducción",
+      }),
+    ).not.toBeInTheDocument();
+  });
 });

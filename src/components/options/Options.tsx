@@ -17,7 +17,9 @@ const FEEDBACK_TIMEOUT_MS = 2000;
 function Options(props: Props) {
   const { text, lang, label } = props;
   const [copyFeedback, setCopyFeedback] = useState<CopyFeedback>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   const showFeedback = (feedback: Exclude<CopyFeedback, null>) => {
     setCopyFeedback(feedback);
@@ -42,6 +44,7 @@ function Options(props: Props) {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
+      utteranceRef.current = null;
     };
   }, []);
 
@@ -63,6 +66,15 @@ function Options(props: Props) {
     }
   };
 
+  const finishSpeaking = (utterance: SpeechSynthesisUtterance) => {
+    if (utteranceRef.current !== utterance) {
+      return;
+    }
+
+    utteranceRef.current = null;
+    setIsSpeaking(false);
+  };
+
   const handleSpeak = () => {
     const trimmed = text.trim();
 
@@ -80,9 +92,23 @@ function Options(props: Props) {
 
     const utterance = new SpeechSynthesisUtterance(trimmed);
     utterance.lang = lang;
+    utterance.onend = () => finishSpeaking(utterance);
+    utterance.onerror = () => finishSpeaking(utterance);
 
+    utteranceRef.current = utterance;
     window.speechSynthesis.cancel();
+    setIsSpeaking(true);
     window.speechSynthesis.speak(utterance);
+  };
+
+  const handleStop = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      return;
+    }
+
+    utteranceRef.current = null;
+    window.speechSynthesis.cancel();
+    setIsSpeaking(false);
   };
 
   const feedbackLabel =
@@ -124,6 +150,19 @@ function Options(props: Props) {
           className="h-4 w-4 object-cover"
         />
       </button>
+      {isSpeaking ? (
+        <button
+          type="button"
+          onClick={handleStop}
+          aria-label={`Detener lectura de ${label}`}
+          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border-2 border-line bg-active p-2 transition-colors duration-500 ease-linear hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+        >
+          <span
+            aria-hidden="true"
+            className="block h-3 w-3 rounded-xs bg-ink"
+          />
+        </button>
+      ) : null}
       <span aria-live="polite" className="min-w-20 text-xs text-ink-muted">
         {feedbackLabel}
       </span>
