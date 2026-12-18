@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { debounce } from "../lib/debounce";
-import { getTranslateErrorMessage } from "../lib/error-messages";
+import { debounce } from "@/lib/debounce";
+import { getTranslateErrorMessage } from "@/lib/error-messages";
 import {
   DEFAULT_SOURCE,
   DEFAULT_TARGET,
   isLanguageCode,
   type LanguageCode,
-} from "../lib/languages";
-import { TranslateError, translateText } from "../lib/translate";
+} from "@/lib/languages";
+import { TranslateError, translateText } from "@/lib/translate";
 
 export type TranslationStatus = "idle" | "loading" | "success" | "error";
 

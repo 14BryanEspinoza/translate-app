@@ -6,7 +6,7 @@ import {
   translateText,
   type TranslateErrorCode,
   type TranslateTextOptions,
-} from "./translate";
+} from "@/lib/translate";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {

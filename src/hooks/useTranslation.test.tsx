@@ -1,8 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MAX_INPUT_LENGTH, useTranslation } from "./useTranslation";
-import { TranslateError, translateText } from "../lib/translate";
+import { MAX_INPUT_LENGTH, useTranslation } from "@/hooks/useTranslation";
+import { TranslateError, translateText } from "@/lib/translate";
 
 vi.mock("../lib/translate", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/translate")>();

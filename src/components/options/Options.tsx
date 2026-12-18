@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { LanguageCode } from "../../lib/languages";
-import copy from "../../assets/Copy.svg";
-import sound from "../../assets/sound_max_fill.svg";
+import type { LanguageCode } from "@/lib/languages";
+import copy from "@/assets/Copy.svg";
+import sound from "@/assets/sound_max_fill.svg";
 
 type CopyFeedback = "copied" | "error" | null;
 

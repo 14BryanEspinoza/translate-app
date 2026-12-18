@@ -1,6 +1,6 @@
-import Card from "./components/card/Card";
-import { useTranslation } from "./hooks/useTranslation";
-import logo from "./assets/logo.svg";
+import Card from "@/components/card/Card";
+import { useTranslation } from "@/hooks/useTranslation";
+import logo from "@/assets/logo.svg";
 
 function App() {
   const {

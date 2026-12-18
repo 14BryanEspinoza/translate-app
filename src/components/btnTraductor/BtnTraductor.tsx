@@ -1,4 +1,4 @@
-import alfa from "../../assets/Sort_alfa.svg";
+import alfa from "@/assets/Sort_alfa.svg";
 
 interface Props {
   readonly onClick: () => void;
