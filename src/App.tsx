@@ -34,19 +34,20 @@ function App() {
   };
 
   return (
-    <>
-      <div className="mt-4 text-center">
+    <div className="flex min-h-dvh flex-col">
+      <header className="px-4 pt-6 sm:pt-8">
+        <h1 className="sr-only">Traductor de idiomas</h1>
         <img
           src={logo}
           alt="TranslateApp"
-          className="h-auto w-[200px] object-cover"
+          className="mx-auto h-auto w-36 object-cover sm:w-44 lg:w-52"
         />
-      </div>
-      <div className="flex h-[70vh] w-full items-center justify-center gap-4">
+      </header>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:flex-row lg:items-stretch lg:justify-center lg:gap-6 lg:py-10">
         <Card variant="request" {...sharedCardProps} />
         <Card variant="response" {...sharedCardProps} />
-      </div>
-    </>
+      </main>
+    </div>
   );
 }
 

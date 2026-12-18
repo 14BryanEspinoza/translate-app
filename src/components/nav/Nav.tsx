@@ -13,8 +13,8 @@ function Nav(props: Props) {
   const { id, label, value, onChange, onSwap } = props;
 
   return (
-    <div className="flex w-full items-center justify-between gap-2">
-      <div className="flex items-center gap-2">
+    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-1 items-center">
         <label htmlFor={id} className="sr-only">
           {label}
         </label>
@@ -22,7 +22,7 @@ function Nav(props: Props) {
           id={id}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="cursor-pointer rounded-lg border border-line bg-canvas px-3 py-2 text-ink transition-colors duration-300 outline-none hover:bg-active focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink transition-colors duration-300 hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
         >
           {LANGUAGES.map((language) => (
             <option
@@ -40,7 +40,7 @@ function Nav(props: Props) {
           type="button"
           onClick={onSwap}
           aria-label="Intercambiar idiomas"
-          className="cursor-pointer rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-ink-muted focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
         >
           <img
             src={left}

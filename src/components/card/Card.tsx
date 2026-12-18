@@ -52,7 +52,8 @@ function Card(props: Props) {
   return (
     <section
       aria-label={isRequest ? "Texto original" : "Traducción"}
-      className={`w-full max-w-[500px] rounded-2xl border border-line p-4 ${
+      aria-busy={!isRequest && status === "loading" ? true : undefined}
+      className={`flex w-full flex-col gap-4 rounded-2xl border border-line p-4 sm:p-5 lg:max-w-[500px] lg:flex-1 ${
         isRequest ? "bg-surface" : "bg-canvas"
       }`}
     >
@@ -82,36 +83,40 @@ function Card(props: Props) {
         spellCheck={isRequest}
       />
       {isRequest ? null : (
-        <div className="min-h-8 pt-1">
+        <div className="min-h-8">
           {status === "loading" ? (
-            <p className="text-xs text-ink-muted">Traduciendo…</p>
+            <p role="status" className="text-xs text-ink-muted">
+              Traduciendo…
+            </p>
           ) : null}
           {hasError ? (
             <div
               role="alert"
-              className="flex items-center justify-between gap-2 text-xs text-red-300"
+              className="flex flex-wrap items-center justify-between gap-2 text-xs text-red-300"
             >
-              <p id={ERROR_ID}>{errorMessage}</p>
+              <p id={ERROR_ID} className="min-w-0 flex-1">
+                {errorMessage}
+              </p>
               <button
                 type="button"
                 onClick={onRetry}
-                className="shrink-0 cursor-pointer rounded-lg border border-line px-2 py-1 text-ink transition-colors duration-300 hover:bg-ink-muted focus-visible:ring-2 focus-visible:ring-accent-soft"
+                className="min-h-11 shrink-0 cursor-pointer rounded-lg border border-line px-3 py-2 text-ink transition-colors duration-300 hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
               >
                 Reintentar
               </button>
             </div>
           ) : null}
           <p aria-live="polite" className="sr-only">
-            {status === "loading"
-              ? "Traduciendo…"
-              : status === "success" && translatedText
-                ? "Traducción lista."
-                : ""}
+            {status === "success" && translatedText ? "Traducción lista." : ""}
           </p>
         </div>
       )}
-      <div className="flex items-center justify-between gap-2">
-        <Options text={text} lang={language} />
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        <Options
+          text={text}
+          lang={language}
+          label={isRequest ? "texto original" : "traducción"}
+        />
         {isRequest ? <BtnTraductor onClick={onTranslate} /> : null}
       </div>
     </section>

@@ -9,12 +9,13 @@ type CopyFeedback = "copied" | "error" | null;
 interface Props {
   readonly text: string;
   readonly lang: LanguageCode;
+  readonly label: string;
 }
 
 const FEEDBACK_TIMEOUT_MS = 2000;
 
 function Options(props: Props) {
-  const { text, lang } = props;
+  const { text, lang, label } = props;
   const [copyFeedback, setCopyFeedback] = useState<CopyFeedback>(null);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -91,13 +92,16 @@ function Options(props: Props) {
         ? "No se pudo copiar"
         : "";
 
+  const isEmpty = text.trim().length === 0;
+
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={() => void handleCopy()}
-        aria-label="Copiar texto"
-        className="cursor-pointer rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-ink-muted focus-visible:ring-2 focus-visible:ring-accent-soft"
+        aria-label={`Copiar ${label}`}
+        disabled={isEmpty}
+        className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
       >
         <img
           src={copy}
@@ -109,8 +113,9 @@ function Options(props: Props) {
       <button
         type="button"
         onClick={handleSpeak}
-        aria-label="Escuchar texto"
-        className="cursor-pointer rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-ink-muted focus-visible:ring-2 focus-visible:ring-accent-soft"
+        aria-label={`Escuchar ${label}`}
+        disabled={isEmpty}
+        className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border-2 border-line bg-transparent p-2 transition-colors duration-500 ease-linear hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
       >
         <img
           src={sound}
@@ -119,7 +124,7 @@ function Options(props: Props) {
           className="h-4 w-4 object-cover"
         />
       </button>
-      <span aria-live="polite" className="min-w-24 text-xs text-ink-muted">
+      <span aria-live="polite" className="min-w-20 text-xs text-ink-muted">
         {feedbackLabel}
       </span>
     </div>
