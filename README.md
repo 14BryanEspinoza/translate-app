@@ -9,6 +9,12 @@
 
 ---
 
+## 🌐 Demo
+
+Despliegue en **Vercel** mediante integración Git: producción desde `main` y previews automáticos en cada pull request. El proyecto se importa una vez desde el dashboard de Vercel; no requiere secretos de deploy en GitHub Actions.
+
+---
+
 ## 🚀 Inicio rápido
 
 ```bash
@@ -130,6 +136,7 @@ scripts/
 └── smoke.mjs            # smoke de navegador por CDP contra el build
 .github/workflows/
 └── ci.yml               # validate (con smoke) + lighthouse
+vercel.json              # Deploy en Vercel: build, headers y cache
 ```
 
 ---
@@ -167,6 +174,7 @@ scripts/
 | commitlint                | 19.8.1  | Conventional Commits en cada commit               |
 | Lighthouse CI             | 0.17.0  | Budget de accesibilidad, SEO y peso               |
 | chrome-launcher           | 1.2.3   | Lanzar Chrome headless para el smoke              |
+| Vercel                    | Git     | Deploy estático con previews por PR               |
 
 ---
 
@@ -184,7 +192,7 @@ scripts/
 8. `pnpm smoke` — flujo completo en Chrome headless con la API de traducción interceptada
 9. `pnpm lighthouse` en un job aparte, que publica los reportes como artefacto
 
-**Despliegue** — pendiente de decisión (sitio actual en Netlify vs. GitHub Pages); el workflow de deploy se agrega cuando se defina el destino.
+**Despliegue en Vercel** — integración Git: cada push a `main` publica producción y cada pull request genera un preview. `vercel.json` fija el preset `vite`, build `pnpm build`, salida `dist`, cache inmutable para `/assets` y headers de seguridad. No hay secretos de deploy en GitHub Actions.
 
 ---
 
