@@ -323,4 +323,35 @@ describe("App", () => {
       }),
     ).not.toBeInTheDocument();
   });
+
+  it("toggles the theme and persists the choice", async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+
+    render(<App />);
+
+    const toggle = screen.getByRole("button", { name: "Tema claro" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+
+    fireEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light");
+    expect(window.localStorage.getItem("translate-app:theme")).toBe("light");
+  });
+
+  it("restores a stored light theme on mount", () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    window.localStorage.setItem("translate-app:theme", "light");
+
+    render(<App />);
+
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(screen.getByRole("button", { name: "Tema claro" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
 });

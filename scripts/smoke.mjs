@@ -370,32 +370,38 @@ async function main() {
       }
     }
 
-    await evaluate(AXE_SOURCE);
-    const axeReport = JSON.parse(
-      await evaluate(`(async () => {
-        const results = await window.axe.run(document, {
-          runOnly: { type: "tag", values: ${JSON.stringify(AXE_TAGS)} },
-        });
-        return JSON.stringify({
-          violations: results.violations.map((violation) => ({
-            id: violation.id,
-            impact: violation.impact,
-            nodes: violation.nodes.map((node) => node.target.join(" ")),
-          })),
-          passes: results.passes.length,
-        });
-      })()`),
-    );
+    const auditAccessibility = async (label) => {
+      await evaluate(AXE_SOURCE);
+      const report = JSON.parse(
+        await evaluate(`(async () => {
+          const results = await window.axe.run(document, {
+            runOnly: { type: "tag", values: ${JSON.stringify(AXE_TAGS)} },
+          });
+          return JSON.stringify({
+            violations: results.violations.map((violation) => ({
+              id: violation.id,
+              impact: violation.impact,
+              nodes: violation.nodes.map((node) => node.target.join(" ")),
+            })),
+            passes: results.passes.length,
+          });
+        })()`),
+      );
 
-    if (axeReport.violations.length > 0) {
-      const details = axeReport.violations
-        .map(
-          (violation) =>
-            `${violation.id} (${violation.impact}): ${violation.nodes.join(", ")}`,
-        )
-        .join("\n");
-      throw new Error(`Accessibility violations:\n${details}`);
-    }
+      if (report.violations.length > 0) {
+        const details = report.violations
+          .map(
+            (violation) =>
+              `${violation.id} (${violation.impact}): ${violation.nodes.join(", ")}`,
+          )
+          .join("\n");
+        throw new Error(`Accessibility violations (${label}):\n${details}`);
+      }
+
+      return report.passes;
+    };
+
+    const darkAxePasses = await auditAccessibility("dark theme");
 
     const { nodes: axNodes } = await client.send(
       "Accessibility.getFullAXTree",
@@ -451,6 +457,22 @@ async function main() {
       throw new Error("Expected both textareas to expose an accessible name.");
     }
 
+    await evaluate(`document.getElementById("theme-toggle")?.click()`);
+    await waitFor(
+      `document.documentElement.dataset.theme === "light" &&
+        document.getElementById("theme-toggle")?.getAttribute("aria-pressed") === "true"`,
+      "the light theme toggle",
+    );
+    const storedTheme = await evaluate(
+      `window.localStorage.getItem("translate-app:theme")`,
+    );
+    if (storedTheme !== "light") {
+      throw new Error("The light theme was not persisted in localStorage.");
+    }
+    // Let the theme color transitions settle before auditing contrast.
+    await sleep(600);
+    const lightAxePasses = await auditAccessibility("light theme");
+
     if (consoleErrors.length > 0 || pageErrors.length > 0) {
       throw new Error(
         `Browser errors:\n${[...consoleErrors, ...pageErrors].join("\n")}`,
@@ -468,9 +490,10 @@ async function main() {
     console.log("  ✓ swap updates languages, input and output");
     console.log(`  ✓ no horizontal overflow at ${VIEWPORTS.join("/")}px`);
     console.log(
-      `  ✓ axe-core WCAG 2.2 A/AA clean (${axeReport.passes} rules passed)`,
+      `  ✓ axe-core WCAG 2.2 A/AA clean in dark (${darkAxePasses} rules passed) and light (${lightAxePasses} rules passed)`,
     );
     console.log("  ✓ accessibility tree exposes named controls");
+    console.log("  ✓ theme toggle persists the light theme");
     console.log("  ✓ no console errors or failed requests");
   } finally {
     ws?.close();

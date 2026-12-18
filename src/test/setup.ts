@@ -8,4 +8,6 @@ beforeEach(() => {
   clearTranslationCache();
   window.localStorage.clear();
   window.history.replaceState({}, "", "/");
+  document.documentElement.removeAttribute("data-theme");
+  document.documentElement.style.colorScheme = "";
 });

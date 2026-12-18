@@ -92,7 +92,7 @@ function Card(props: Props) {
           {hasError ? (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-2 text-xs text-red-300"
+              className="flex flex-wrap items-center justify-between gap-2 text-xs text-danger"
             >
               <p id={ERROR_ID} className="min-w-0 flex-1">
                 {errorMessage}
