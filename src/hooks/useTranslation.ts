@@ -1,14 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { debounce } from "../lib/debounce";
-import { getTranslateErrorMessage } from "../lib/error-messages";
+import { debounce } from "@/lib/debounce";
+import { getTranslateErrorMessage } from "@/lib/error-messages";
 import {
-  DEFAULT_SOURCE,
-  DEFAULT_TARGET,
-  isLanguageCode,
-  type LanguageCode,
-} from "../lib/languages";
-import { TranslateError, translateText } from "../lib/translate";
+  addHistoryEntry,
+  createHistoryEntry,
+  readStoredHistory,
+  removeHistoryEntry as removeEntryFromHistory,
+  writeStoredHistory,
+  type HistoryEntry,
+} from "@/lib/history";
+import { isLanguageCode, type LanguageCode } from "@/lib/languages";
+import {
+  readStoredLanguages,
+  resolveInitialLanguages,
+  updateUrlLanguages,
+  writeStoredLanguages,
+  type LanguagePair,
+} from "@/lib/language-preference";
+import { TranslateError, translateText } from "@/lib/translate";
+import {
+  cacheTranslation,
+  getCachedTranslation,
+} from "@/lib/translation-cache";
 
 export type TranslationStatus = "idle" | "loading" | "success" | "error";
 
@@ -30,6 +44,10 @@ export interface UseTranslationResult {
   readonly swap: () => void;
   readonly translateNow: () => void;
   readonly retry: () => void;
+  readonly history: readonly HistoryEntry[];
+  readonly restoreHistoryEntry: (entry: HistoryEntry) => void;
+  readonly removeHistoryEntry: (id: string) => void;
+  readonly clearHistory: () => void;
 }
 
 interface LatestRequest {
@@ -39,17 +57,22 @@ interface LatestRequest {
 }
 
 export function useTranslation(): UseTranslationResult {
-  const [source, setSourceState] = useState<LanguageCode>(DEFAULT_SOURCE);
-  const [target, setTargetState] = useState<LanguageCode>(DEFAULT_TARGET);
+  const [languages, setLanguages] = useState<LanguagePair>(() =>
+    resolveInitialLanguages(window.location.search, readStoredLanguages()),
+  );
+  const { source, target } = languages;
   const [inputText, setInputTextState] = useState<string>(INITIAL_INPUT_TEXT);
   const [translatedText, setTranslatedText] = useState<string>("");
   const [status, setStatus] = useState<TranslationStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[]>(() =>
+    readStoredHistory(),
+  );
 
   const latestRequestRef = useRef<LatestRequest>({
     inputText: INITIAL_INPUT_TEXT,
-    source: DEFAULT_SOURCE,
-    target: DEFAULT_TARGET,
+    source,
+    target,
   });
   const abortRef = useRef<AbortController | null>(null);
   const requestIdRef = useRef(0);
@@ -84,6 +107,19 @@ export function useTranslation(): UseTranslationResult {
       return;
     }
 
+    const cached = getCachedTranslation(
+      trimmed,
+      current.source,
+      current.target,
+    );
+
+    if (cached !== undefined) {
+      setTranslatedText(cached);
+      setStatus("success");
+      setErrorMessage(null);
+      return;
+    }
+
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -104,6 +140,12 @@ export function useTranslation(): UseTranslationResult {
           return;
         }
 
+        cacheTranslation(
+          current.inputText,
+          current.source,
+          current.target,
+          result,
+        );
         setTranslatedText(result);
         setStatus("success");
         setErrorMessage(null);
@@ -150,6 +192,14 @@ export function useTranslation(): UseTranslationResult {
       return;
     }
 
+    const cached = getCachedTranslation(trimmed, source, target);
+    if (cached !== undefined) {
+      setTranslatedText(cached);
+      setStatus("success");
+      setErrorMessage(null);
+      return;
+    }
+
     // Status becomes "loading" as soon as a valid request is scheduled, so the
     // UI reacts while typing; the network call runs after the debounce.
     setTranslatedText("");
@@ -165,36 +215,93 @@ export function useTranslation(): UseTranslationResult {
     };
   }, [inputText, source, target, debouncedTranslate]);
 
+  useEffect(() => {
+    writeStoredLanguages({ source, target });
+    updateUrlLanguages({ source, target });
+  }, [source, target]);
+
+  useEffect(() => {
+    writeStoredHistory(history);
+  }, [history]);
+
+  useEffect(() => {
+    if (status !== "success" || source === target) {
+      return;
+    }
+
+    const trimmed = inputText.trim();
+    if (!trimmed || !translatedText) {
+      return;
+    }
+
+    setHistory((current) =>
+      addHistoryEntry(
+        current,
+        createHistoryEntry({
+          text: trimmed,
+          translatedText,
+          source,
+          target,
+        }),
+      ),
+    );
+  }, [status, inputText, source, target, translatedText]);
+
   const setInputText = useCallback((value: string) => {
     setInputTextState(value);
   }, []);
 
   const setSource = useCallback((value: string) => {
     if (isLanguageCode(value)) {
-      setSourceState(value);
+      setLanguages((current) =>
+        current.source === value ? current : { ...current, source: value },
+      );
     }
   }, []);
 
   const setTarget = useCallback((value: string) => {
     if (isLanguageCode(value)) {
-      setTargetState(value);
+      setLanguages((current) =>
+        current.target === value ? current : { ...current, target: value },
+      );
     }
   }, []);
 
   const swap = useCallback(() => {
-    setSourceState(target);
-    setTargetState(source);
+    setLanguages((current) => ({
+      source: current.target,
+      target: current.source,
+    }));
 
     const nextInput = translatedText.trim();
     if (nextInput) {
       setInputTextState(nextInput.slice(0, MAX_INPUT_LENGTH));
     }
-  }, [source, target, translatedText]);
+  }, [translatedText]);
 
   const translateNow = useCallback(() => {
     debouncedTranslate.cancel();
     runTranslation();
   }, [debouncedTranslate, runTranslation]);
+
+  const restoreHistoryEntry = useCallback((entry: HistoryEntry) => {
+    cacheTranslation(
+      entry.text,
+      entry.source,
+      entry.target,
+      entry.translatedText,
+    );
+    setLanguages({ source: entry.source, target: entry.target });
+    setInputTextState(entry.text);
+  }, []);
+
+  const removeHistoryEntry = useCallback((id: string) => {
+    setHistory((current) => removeEntryFromHistory(current, id));
+  }, []);
+
+  const clearHistory = useCallback(() => {
+    setHistory([]);
+  }, []);
 
   return {
     source,
@@ -209,5 +316,9 @@ export function useTranslation(): UseTranslationResult {
     swap,
     translateNow,
     retry: translateNow,
+    history,
+    restoreHistoryEntry,
+    removeHistoryEntry,
+    clearHistory,
   };
 }

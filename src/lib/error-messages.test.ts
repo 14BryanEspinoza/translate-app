@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { getTranslateErrorMessage } from "./error-messages";
-import { TranslateError } from "./translate";
+import { getTranslateErrorMessage } from "@/lib/error-messages";
+import { TranslateError } from "@/lib/translate";
 
 describe("getTranslateErrorMessage", () => {
   it("maps quota errors to a translation limit message", () => {
