@@ -9,7 +9,7 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["src/lib/**/*.test.ts"],
+          include: ["src/lib/**/*.test.ts", "src/test/**/*.test.ts"],
         },
       },
       {
@@ -19,7 +19,7 @@ export default defineConfig({
           globals: true,
           setupFiles: ["./src/test/setup.ts"],
           include: ["src/**/*.test.{ts,tsx}"],
-          exclude: ["src/lib/**/*.test.ts"],
+          exclude: ["src/lib/**/*.test.ts", "src/test/**/*.test.ts"],
         },
       },
     ],
