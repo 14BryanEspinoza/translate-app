@@ -1,4 +1,5 @@
 import Card from "@/components/card/Card";
+import Footer from "@/components/footer/Footer";
 import { useTranslation } from "@/hooks/useTranslation";
 import logo from "@/assets/logo.svg";
 
@@ -47,6 +48,7 @@ function App() {
         <Card variant="request" {...sharedCardProps} />
         <Card variant="response" {...sharedCardProps} />
       </main>
+      <Footer />
     </div>
   );
 }

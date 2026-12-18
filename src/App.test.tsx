@@ -95,6 +95,14 @@ describe("App", () => {
     expect(screen.getByRole("main")).toBeInTheDocument();
     expect(screen.getByAltText("TranslateApp")).toBeInTheDocument();
 
+    const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveTextContent("API pública de MyMemory");
+    expect(footer).toHaveTextContent("Bryan Espinoza");
+    expect(screen.getByRole("link", { name: "MyMemory" })).toHaveAttribute(
+      "href",
+      "https://mymemory.translated.net/",
+    );
+
     const sourceSelect = screen.getByLabelText("Idioma de origen");
     const targetSelect = screen.getByLabelText("Idioma de destino");
 
