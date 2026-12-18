@@ -279,6 +279,31 @@ describe("useTranslation", () => {
     expect(result.current.status).toBe("success");
   });
 
+  it("reuses a cached translation without another request", async () => {
+    translateMock.mockResolvedValue("inicial");
+
+    const { result } = renderHook(() => useTranslation());
+    await advance(400);
+    expect(translateMock).toHaveBeenCalledTimes(1);
+    translateMock.mockClear();
+
+    act(() => {
+      result.current.setInputText("Otro texto");
+    });
+    await advance(400);
+    expect(translateMock).toHaveBeenCalledTimes(1);
+
+    translateMock.mockResolvedValue("inicial");
+    act(() => {
+      result.current.setInputText("Hello, how are you?");
+    });
+    await advance(400);
+
+    expect(translateMock).toHaveBeenCalledTimes(1);
+    expect(result.current.translatedText).toBe("inicial");
+    expect(result.current.status).toBe("success");
+  });
+
   it("rejects unknown language codes from the selects", async () => {
     translateMock.mockResolvedValue("inicial");
 

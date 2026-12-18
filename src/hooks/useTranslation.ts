@@ -9,6 +9,10 @@ import {
   type LanguageCode,
 } from "@/lib/languages";
 import { TranslateError, translateText } from "@/lib/translate";
+import {
+  cacheTranslation,
+  getCachedTranslation,
+} from "@/lib/translation-cache";
 
 export type TranslationStatus = "idle" | "loading" | "success" | "error";
 
@@ -84,6 +88,19 @@ export function useTranslation(): UseTranslationResult {
       return;
     }
 
+    const cached = getCachedTranslation(
+      trimmed,
+      current.source,
+      current.target,
+    );
+
+    if (cached !== undefined) {
+      setTranslatedText(cached);
+      setStatus("success");
+      setErrorMessage(null);
+      return;
+    }
+
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -104,6 +121,12 @@ export function useTranslation(): UseTranslationResult {
           return;
         }
 
+        cacheTranslation(
+          current.inputText,
+          current.source,
+          current.target,
+          result,
+        );
         setTranslatedText(result);
         setStatus("success");
         setErrorMessage(null);
