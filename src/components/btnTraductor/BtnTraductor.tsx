@@ -11,7 +11,7 @@ function BtnTraductor(props: Props) {
     <button
       type="button"
       onClick={onClick}
-      className="flex cursor-pointer items-center gap-2 rounded-lg border border-accent-soft bg-accent-deep px-4 py-2 text-ink transition-colors duration-500 ease-linear hover:bg-accent focus-visible:ring-2 focus-visible:ring-accent-soft"
+      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-accent-soft bg-accent-deep px-4 py-2 text-ink transition-colors duration-500 ease-linear hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
     >
       <img
         src={alfa}

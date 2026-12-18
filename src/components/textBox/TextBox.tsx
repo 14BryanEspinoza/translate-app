@@ -29,14 +29,18 @@ function TextBox(props: Props) {
     spellCheck,
   } = props;
 
+  const counterId = showCounter ? `${id}-counter` : undefined;
+  const describedByIds =
+    [describedBy, counterId].filter(Boolean).join(" ") || undefined;
+
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-1">
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
       <textarea
         id={id}
-        className="h-[100px] w-full resize-none border border-transparent bg-transparent p-4 text-ink outline-none focus-visible:border-line"
+        className="min-h-36 w-full flex-1 resize-none rounded-lg border border-line bg-transparent p-4 text-ink transition-colors duration-300 placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft sm:min-h-44"
         value={value}
         onChange={
           onChange ? (event) => onChange(event.target.value) : undefined
@@ -45,12 +49,12 @@ function TextBox(props: Props) {
         placeholder={placeholder}
         maxLength={maxLength}
         aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
+        aria-describedby={describedByIds}
         lang={lang}
         spellCheck={spellCheck}
       />
       {showCounter && maxLength !== undefined ? (
-        <p className="text-right text-xs text-ink-muted">
+        <p id={counterId} className="text-right text-xs text-ink-muted">
           {value.length} / {maxLength}
         </p>
       ) : null}

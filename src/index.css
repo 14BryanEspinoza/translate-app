@@ -11,16 +11,17 @@
   --color-accent-soft: #6e98e6;
   --color-accent-deep: #273fa9;
   --color-ink: #ffffff;
-  --color-ink-muted: #888888;
+  --color-ink-muted: #9a9a9a;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: dark;
   }
 
   body {
-    min-height: 100vh;
+    min-height: 100dvh;
     font-family: var(--font-sans);
     font-size: 14px;
     /* Keep the legacy line box instead of preflight's 1.5. */
@@ -28,5 +29,20 @@
     color: var(--color-ink);
     background: url("./assets/hero_img-sm.jpg") no-repeat center center fixed;
     background-size: cover;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
