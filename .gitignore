@@ -37,3 +37,6 @@ coverage/
 
 # local task log
 odd/
+
+# chrome-launcher WSL profile directories
+/C:*
