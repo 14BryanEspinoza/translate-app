@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { debounce } from "@/lib/debounce";
 import { getTranslateErrorMessage } from "@/lib/error-messages";
+import { isLanguageCode, type LanguageCode } from "@/lib/languages";
 import {
-  DEFAULT_SOURCE,
-  DEFAULT_TARGET,
-  isLanguageCode,
-  type LanguageCode,
-} from "@/lib/languages";
+  readStoredLanguages,
+  resolveInitialLanguages,
+  updateUrlLanguages,
+  writeStoredLanguages,
+  type LanguagePair,
+} from "@/lib/language-preference";
 import { TranslateError, translateText } from "@/lib/translate";
 import {
   cacheTranslation,
@@ -43,8 +45,10 @@ interface LatestRequest {
 }
 
 export function useTranslation(): UseTranslationResult {
-  const [source, setSourceState] = useState<LanguageCode>(DEFAULT_SOURCE);
-  const [target, setTargetState] = useState<LanguageCode>(DEFAULT_TARGET);
+  const [languages, setLanguages] = useState<LanguagePair>(() =>
+    resolveInitialLanguages(window.location.search, readStoredLanguages()),
+  );
+  const { source, target } = languages;
   const [inputText, setInputTextState] = useState<string>(INITIAL_INPUT_TEXT);
   const [translatedText, setTranslatedText] = useState<string>("");
   const [status, setStatus] = useState<TranslationStatus>("idle");
@@ -52,8 +56,8 @@ export function useTranslation(): UseTranslationResult {
 
   const latestRequestRef = useRef<LatestRequest>({
     inputText: INITIAL_INPUT_TEXT,
-    source: DEFAULT_SOURCE,
-    target: DEFAULT_TARGET,
+    source,
+    target,
   });
   const abortRef = useRef<AbortController | null>(null);
   const requestIdRef = useRef(0);
@@ -188,31 +192,42 @@ export function useTranslation(): UseTranslationResult {
     };
   }, [inputText, source, target, debouncedTranslate]);
 
+  useEffect(() => {
+    writeStoredLanguages({ source, target });
+    updateUrlLanguages({ source, target });
+  }, [source, target]);
+
   const setInputText = useCallback((value: string) => {
     setInputTextState(value);
   }, []);
 
   const setSource = useCallback((value: string) => {
     if (isLanguageCode(value)) {
-      setSourceState(value);
+      setLanguages((current) =>
+        current.source === value ? current : { ...current, source: value },
+      );
     }
   }, []);
 
   const setTarget = useCallback((value: string) => {
     if (isLanguageCode(value)) {
-      setTargetState(value);
+      setLanguages((current) =>
+        current.target === value ? current : { ...current, target: value },
+      );
     }
   }, []);
 
   const swap = useCallback(() => {
-    setSourceState(target);
-    setTargetState(source);
+    setLanguages((current) => ({
+      source: current.target,
+      target: current.source,
+    }));
 
     const nextInput = translatedText.trim();
     if (nextInput) {
       setInputTextState(nextInput.slice(0, MAX_INPUT_LENGTH));
     }
-  }, [source, target, translatedText]);
+  }, [translatedText]);
 
   const translateNow = useCallback(() => {
     debouncedTranslate.cancel();

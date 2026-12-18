@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_INPUT_LENGTH, useTranslation } from "@/hooks/useTranslation";
 import { TranslateError, translateText } from "@/lib/translate";
 
-vi.mock("../lib/translate", async (importOriginal) => {
+vi.mock("@/lib/translate", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/translate")>();
 
   return { ...actual, translateText: vi.fn() };
@@ -302,6 +302,56 @@ describe("useTranslation", () => {
     expect(translateMock).toHaveBeenCalledTimes(1);
     expect(result.current.translatedText).toBe("inicial");
     expect(result.current.status).toBe("success");
+  });
+
+  it("initializes languages from the URL query and persists them", async () => {
+    window.history.replaceState({}, "", "/?from=fr&to=de");
+    translateMock.mockResolvedValue("Buenos días");
+
+    const { result } = renderHook(() => useTranslation());
+
+    expect(result.current.source).toBe("fr");
+    expect(result.current.target).toBe("de");
+    expect(window.localStorage.getItem("translate-app:languages")).toBe(
+      JSON.stringify({ source: "fr", target: "de" }),
+    );
+    expect(window.location.search).toBe("?from=fr&to=de");
+
+    act(() => {
+      result.current.setTarget("it");
+    });
+    expect(window.location.search).toBe("?from=fr&to=it");
+    expect(window.localStorage.getItem("translate-app:languages")).toBe(
+      JSON.stringify({ source: "fr", target: "it" }),
+    );
+  });
+
+  it("restores stored languages when the URL has none", async () => {
+    window.localStorage.setItem(
+      "translate-app:languages",
+      JSON.stringify({ source: "pt", target: "ja" }),
+    );
+    translateMock.mockResolvedValue("traducción");
+
+    const { result } = renderHook(() => useTranslation());
+
+    expect(result.current.source).toBe("pt");
+    expect(result.current.target).toBe("ja");
+    expect(window.location.search).toBe("?from=pt&to=ja");
+  });
+
+  it("lets valid URL parameters win over stored languages", async () => {
+    window.history.replaceState({}, "", "/?from=fr&to=xx");
+    window.localStorage.setItem(
+      "translate-app:languages",
+      JSON.stringify({ source: "pt", target: "ja" }),
+    );
+    translateMock.mockResolvedValue("traducción");
+
+    const { result } = renderHook(() => useTranslation());
+
+    expect(result.current.source).toBe("fr");
+    expect(result.current.target).toBe("ja");
   });
 
   it("rejects unknown language codes from the selects", async () => {
