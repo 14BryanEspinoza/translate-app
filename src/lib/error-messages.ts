@@ -1,4 +1,4 @@
-import { TranslateError } from "./translate";
+import { TranslateError } from "@/lib/translate";
 
 const GENERIC_ERROR_MESSAGE =
   "Ocurrió un error inesperado. Inténtalo de nuevo.";

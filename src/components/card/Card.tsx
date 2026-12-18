@@ -1,12 +1,12 @@
-import type { LanguageCode } from "../../lib/languages";
+import type { LanguageCode } from "@/lib/languages";
 import {
   MAX_INPUT_LENGTH,
   type TranslationStatus,
-} from "../../hooks/useTranslation";
-import Nav from "../nav/Nav";
-import Options from "../options/Options";
-import TextBox from "../textBox/TextBox";
-import BtnTraductor from "../btnTraductor/BtnTraductor";
+} from "@/hooks/useTranslation";
+import Nav from "@/components/nav/Nav";
+import Options from "@/components/options/Options";
+import TextBox from "@/components/textBox/TextBox";
+import BtnTraductor from "@/components/btnTraductor/BtnTraductor";
 
 interface Props {
   readonly variant: "request" | "response";
@@ -92,7 +92,7 @@ function Card(props: Props) {
           {hasError ? (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-2 text-xs text-red-300"
+              className="flex flex-wrap items-center justify-between gap-2 text-xs text-danger"
             >
               <p id={ERROR_ID} className="min-w-0 flex-1">
                 {errorMessage}

@@ -7,7 +7,7 @@ import {
   getLanguage,
   isLanguageCode,
   toLangPair,
-} from "./languages";
+} from "@/lib/languages";
 
 describe("languages catalog", () => {
   it("contains between 12 and 16 languages with unique ISO 639-1 codes", () => {

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import App from "./App";
+import App from "@/App";
 
 function fakeResponse(body: unknown, status = 200): Response {
   return {
@@ -94,6 +94,14 @@ describe("App", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
     expect(screen.getByAltText("TranslateApp")).toBeInTheDocument();
+
+    const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveTextContent("API pública de MyMemory");
+    expect(footer).toHaveTextContent("Bryan Espinoza");
+    expect(screen.getByRole("link", { name: "MyMemory" })).toHaveAttribute(
+      "href",
+      "https://mymemory.translated.net/",
+    );
 
     const sourceSelect = screen.getByLabelText("Idioma de origen");
     const targetSelect = screen.getByLabelText("Idioma de destino");
@@ -289,5 +297,161 @@ describe("App", () => {
     const sourceUtterance = speak.mock.calls[1]?.[0] as FakeUtterance;
     expect(sourceUtterance.text).toBe("Hello, how are you?");
     expect(sourceUtterance.lang).toBe("en");
+  });
+
+  it("stops an active reading and clears the stop control", async () => {
+    fetchMock.mockResolvedValue(translationResponse("¡Hola!"));
+
+    renderApp();
+    await advance(400);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Escuchar traducción" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Detener lectura de traducción" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Detener lectura de traducción" }),
+    );
+
+    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(
+      screen.queryByRole("button", {
+        name: "Detener lectura de traducción",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("toggles the theme and persists the choice", async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+
+    render(<App />);
+
+    const toggle = screen.getByRole("button", { name: "Tema claro" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+
+    fireEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light");
+    expect(window.localStorage.getItem("translate-app:theme")).toBe("light");
+  });
+
+  it("restores a stored light theme on mount", () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    window.localStorage.setItem("translate-app:theme", "light");
+
+    render(<App />);
+
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(screen.getByRole("button", { name: "Tema claro" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("records translations in history and restores a previous one", async () => {
+    fetchMock.mockResolvedValue(translationResponse("¡Hola, cómo estás!"));
+
+    const { input, output } = renderApp();
+    await advance(400);
+
+    expect(
+      screen.getByRole("button", { name: "Limpiar historial" }),
+    ).toBeEnabled();
+    expect(
+      screen.getByRole("button", {
+        name: /Restaurar traducción: Hello, how are you\?/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      JSON.parse(window.localStorage.getItem("translate-app:history") ?? "[]"),
+    ).toEqual([
+      expect.objectContaining({
+        text: "Hello, how are you?",
+        translatedText: "¡Hola, cómo estás!",
+        source: "en",
+        target: "es",
+      }),
+    ]);
+
+    fireEvent.change(input, { target: { value: "Buenos días" } });
+    fetchMock.mockResolvedValue(translationResponse("Good morning"));
+    await advance(400);
+    expect(output).toHaveValue("Good morning");
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Restaurar traducción: Hello, how are you\?/,
+      }),
+    );
+
+    expect(input).toHaveValue("Hello, how are you?");
+    expect(output).toHaveValue("¡Hola, cómo estás!");
+  });
+
+  it("removes individual history entries and clears them all", async () => {
+    fetchMock.mockResolvedValue(translationResponse("¡Hola!"));
+
+    const { input } = renderApp();
+    await advance(400);
+
+    fireEvent.change(input, { target: { value: "Buenos días" } });
+    fetchMock.mockResolvedValue(translationResponse("Good morning"));
+    await advance(400);
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Borrar traducción: Hello, how are you?",
+      }),
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: /Restaurar traducción: Hello, how are you\?/,
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: /Restaurar traducción: Buenos días/,
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Limpiar historial" }));
+
+    expect(
+      screen.getByText("Aún no hay traducciones recientes."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Limpiar historial" }),
+    ).toBeDisabled();
+    expect(window.localStorage.getItem("translate-app:history")).toBe("[]");
+  });
+
+  it("restores history from localStorage on mount", () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    window.localStorage.setItem(
+      "translate-app:history",
+      JSON.stringify([
+        {
+          id: JSON.stringify(["Saved", "en", "es"]),
+          text: "Saved",
+          translatedText: "Guardado",
+          source: "en",
+          target: "es",
+          createdAt: 1,
+        },
+      ]),
+    );
+
+    render(<App />);
+
+    expect(
+      screen.getByRole("button", { name: /Restaurar traducción: Saved/ }),
+    ).toBeInTheDocument();
   });
 });
