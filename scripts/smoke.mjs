@@ -4,13 +4,15 @@
  * Boots `vite preview`, drives a headless Chrome over the DevTools protocol and
  * checks the whole translator flow: initial auto-translation, translating new
  * input with the Traducir button, swapping languages, responsive overflow and a
- * clean console. MyMemory is fulfilled by the test so the run needs no network
- * and never depends on the live quota.
+ * clean console. It also audits WCAG 2.2 A/AA rules with axe-core and reads the
+ * browser accessibility tree over CDP. MyMemory is fulfilled by the test so the
+ * run needs no network and never depends on the live quota.
  *
  * Chrome is found by `chrome-launcher` (CHROME_PATH overrides it, which is how
  * a local Chromium outside PATH is used).
  */
 import { Buffer } from "node:buffer";
+import { readFileSync } from "node:fs";
 
 import { launch } from "chrome-launcher";
 import { preview } from "vite";
@@ -19,6 +21,11 @@ const PREVIEW_PORT = 4174;
 const VIEWPORTS = [320, 375, 768, 1440];
 const INITIAL_TEXT = "Hello, how are you?";
 const TYPED_TEXT = "Buenos días";
+const AXE_SOURCE = readFileSync(
+  new URL("../node_modules/axe-core/axe.min.js", import.meta.url),
+  "utf8",
+);
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -363,6 +370,87 @@ async function main() {
       }
     }
 
+    await evaluate(AXE_SOURCE);
+    const axeReport = JSON.parse(
+      await evaluate(`(async () => {
+        const results = await window.axe.run(document, {
+          runOnly: { type: "tag", values: ${JSON.stringify(AXE_TAGS)} },
+        });
+        return JSON.stringify({
+          violations: results.violations.map((violation) => ({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => node.target.join(" ")),
+          })),
+          passes: results.passes.length,
+        });
+      })()`),
+    );
+
+    if (axeReport.violations.length > 0) {
+      const details = axeReport.violations
+        .map(
+          (violation) =>
+            `${violation.id} (${violation.impact}): ${violation.nodes.join(", ")}`,
+        )
+        .join("\n");
+      throw new Error(`Accessibility violations:\n${details}`);
+    }
+
+    const { nodes: axNodes } = await client.send(
+      "Accessibility.getFullAXTree",
+      {},
+      sessionId,
+    );
+    const axRoles = new Set(
+      axNodes.map((node) => node.role?.value).filter(Boolean),
+    );
+    for (const role of [
+      "heading",
+      "textbox",
+      "combobox",
+      "button",
+      "main",
+      "contentinfo",
+    ]) {
+      if (!axRoles.has(role)) {
+        throw new Error(`Accessibility tree is missing the "${role}" role.`);
+      }
+    }
+    const liveRegions = axNodes.filter((node) =>
+      (node.properties ?? []).some((property) => property.name === "live"),
+    );
+    const announcer = axNodes.find(
+      (node) =>
+        node.name?.value === "Traducción lista." &&
+        liveRegions.some((region) => region.nodeId === node.parentId),
+    );
+    if (!announcer) {
+      throw new Error(
+        "The accessibility tree has no polite announcement for the finished translation.",
+      );
+    }
+    const livePoliteness = liveRegions.find(
+      (region) => region.nodeId === announcer.parentId,
+    );
+    if (
+      livePoliteness?.properties?.find((property) => property.name === "live")
+        ?.value?.value !== "polite"
+    ) {
+      throw new Error(
+        "The translation announcer must be a polite live region.",
+      );
+    }
+    const textboxesNamed = axNodes.filter(
+      (node) =>
+        node.role?.value === "textbox" &&
+        typeof node.name?.value === "string" &&
+        node.name.value.trim().length > 0,
+    );
+    if (textboxesNamed.length < 2) {
+      throw new Error("Expected both textareas to expose an accessible name.");
+    }
+
     if (consoleErrors.length > 0 || pageErrors.length > 0) {
       throw new Error(
         `Browser errors:\n${[...consoleErrors, ...pageErrors].join("\n")}`,
@@ -379,6 +467,10 @@ async function main() {
     console.log("  ✓ Traducir flushes the debounce");
     console.log("  ✓ swap updates languages, input and output");
     console.log(`  ✓ no horizontal overflow at ${VIEWPORTS.join("/")}px`);
+    console.log(
+      `  ✓ axe-core WCAG 2.2 A/AA clean (${axeReport.passes} rules passed)`,
+    );
+    console.log("  ✓ accessibility tree exposes named controls");
     console.log("  ✓ no console errors or failed requests");
   } finally {
     ws?.close();
