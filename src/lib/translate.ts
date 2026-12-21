@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { LanguageCode } from "./languages";
+import type { LanguageCode } from "@/lib/languages";
 
 export const MY_MEMORY_ENDPOINT = "https://api.mymemory.translated.net/get";
 

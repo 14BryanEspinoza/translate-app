@@ -1,5 +1,5 @@
-import { LANGUAGES, type LanguageCode } from "../../lib/languages";
-import left from "../../assets/Horizontal_top_left_main.svg";
+import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+import left from "@/assets/Horizontal_top_left_main.svg";
 
 interface Props {
   readonly id: string;
